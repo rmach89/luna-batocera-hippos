@@ -4,6 +4,7 @@ Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is
 
 ## 1.0.10
 
+- **The update button always gets the newest version.** Installed from a tag (`LUNA_REF`), Settings → Updates used to stay on that tag; it now always updates to the newest version, like every other install. (A device installed pinned to v1.0.5–v1.0.9 needs the install command run once to get this.)
 - **Linking your EA account works.** "Sign in to your EA Account" and "Create a free EA Account" on Luna were stopped with "That page isn't available here", because the app only opened Amazon's own pages. EA's sign-in pages (and the security check they show) are now allowed, and so are Ubisoft's and GOG's for as long as Luna still links them. Everything else stays blocked.
 
 ## 1.0.9

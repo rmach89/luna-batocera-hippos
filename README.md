@@ -84,7 +84,7 @@ Then restart EmulationStation. Amazon Luna appears in the carousel.
 curl -fsSL https://raw.githubusercontent.com/rmach89/luna-batocera-hippos/v1.0.10/install.sh | LUNA_REF=v1.0.10 bash
 ```
 
-A pinned install stays on that tag: Settings → Updates follows the tag, not main. Running the install command without `LUNA_REF` goes back to following main.
+This only picks what gets installed now: Settings → Updates always gets the newest version.
 
 The installer also works from BUA (Batocera Unofficial Add-ons): its questions appear on BUA's screen.
 
