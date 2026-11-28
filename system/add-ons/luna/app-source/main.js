@@ -39,13 +39,20 @@ const DEFAULTS = {
   // Amazon Luna's own site for the region (Settings > Region picks another)
   start_url: 'https://luna.amazon.com/',
   // Amazon's own sites: Luna in every country it's offered, and Amazon's
-  // sign-in, account and Prime / Luna subscription pages. Nothing else.
+  // sign-in, account and Prime / Luna subscription pages. Plus the sign-in
+  // pages of the game companies Luna links accounts with (Settings > Linked
+  // accounts on Luna, or a game that asks for it): EA (its games on Luna+),
+  // and Ubisoft and GOG while Luna still offers them, with the security
+  // check EA's sign-in shows (Arkose Labs). Nothing else.
   allowed: [
     'amazon.com', '*.amazon.com', 'amazon.ca', '*.amazon.ca', 'amazon.co.uk', '*.amazon.co.uk',
     'amazon.de', '*.amazon.de', 'amazon.fr', '*.amazon.fr', 'amazon.it', '*.amazon.it',
     'amazon.es', '*.amazon.es', 'amazon.nl', '*.amazon.nl', 'amazon.pl', '*.amazon.pl',
     'amazon.com.be', '*.amazon.com.be', 'amazon.pt', '*.amazon.pt', 'amazon.se', '*.amazon.se',
-    '*.media-amazon.com', '*.a2z.com'
+    '*.media-amazon.com', '*.a2z.com',
+    'ea.com', '*.ea.com', '*.arkoselabs.com', '*.funcaptcha.com',
+    'ubisoft.com', '*.ubisoft.com', '*.ubi.com',
+    'gog.com', '*.gog.com'
   ],
   user_agent: '',
   exit_hold_seconds: 2,

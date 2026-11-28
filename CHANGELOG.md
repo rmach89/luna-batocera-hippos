@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## Unreleased
+
+- **Linking your EA account works.** "Sign in to your EA Account" and "Create a free EA Account" on Luna were stopped with "That page isn't available here", because the app only opened Amazon's own pages. EA's sign-in pages (and the security check they show) are now allowed, and so are Ubisoft's and GOG's for as long as Luna still links them. Everything else stays blocked.
+
 ## 1.0.9
 
 - **" Amazon Luna Settings" in luna's game list**, right under " Amazon Luna": it opens the app's settings screen straight away, like the F1 > Applications shortcut. It's left out only when Launch Single Game opens the app the moment luna is picked (that needs a single entry, and the list isn't seen then).
