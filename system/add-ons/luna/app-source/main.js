@@ -101,7 +101,8 @@ const DEFAULTS = {
   amazon_passkeys: false,    // let Amazon's sign-in offer passkeys (the app's browser engine can't finish them on Linux, so off)
   game_list_3d: false,       // the games' pictures in that list: 3D cases instead of the flat box art
   sign_out_on_exit: false,   // sign out of Amazon every time the app closes
-  gpu_acceleration: false
+  gpu_acceleration: false,
+  luna_identity: 'auto'      // which browser the app says it is: auto (Linux on ARM, Windows on PCs), windows or linux
 };
 // the stream options' choices (Settings)
 const STREAM_RES = ['auto', '1080p', '1080p-hq', '1440p'];
@@ -3942,11 +3943,25 @@ function checkSignedIn(wc) {
     if (curProfile && !!curProfile.xuid !== ok) profiles.update(curProfile, { xuid: ok ? 'amazon' : '' });
   }).catch(() => { /* closed */ });
 }
+// Which browser the app says it is (config.json "luna_identity"):
+//  - windows: Google Chrome on a Windows PC. Luna turned the app away as
+//    "Unsupported OS" otherwise; games start this way on PCs.
+//  - linux: what plain Chromium on this device says (Linux, its real chip).
+//    On ARM handhelds (R36S) Luna's game player failed as a "Windows PC"
+//    with a phone's graphics chip and 1 GB of memory, while plain Chromium
+//    on the same device starts games.
+//  - auto (the default): linux on ARM, windows on PCs.
+const IS_ARM = /^arm/.test(process.arch);
+function identity() {
+  const v = String(cfg.luna_identity || 'auto').toLowerCase();
+  return v === 'windows' || v === 'linux' ? v : (IS_ARM ? 'linux' : 'windows');
+}
+function windowsIdentityOn() { return cfg.stream_as_windows && identity() === 'windows'; }
 function cleanUserAgent() {
   if (cfg.user_agent) return cfg.user_agent;
-  // a plain Chrome user agent, without Electron or app names: Linux, or
-  // Windows when "Stream as a Windows PC" is on
-  const os = cfg.stream_as_windows ? 'Windows NT 10.0; Win64; x64' : 'X11; Linux x86_64';
+  // a plain Chrome user agent, without Electron or app names (Chrome itself
+  // says "Linux x86_64" on every Linux device)
+  const os = windowsIdentityOn() ? 'Windows NT 10.0; Win64; x64' : 'X11; Linux x86_64';
   return `Mozilla/5.0 (${os}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
 }
 function applyUserAgent() {
@@ -4008,7 +4023,7 @@ function windowsIdentity(dbg, over, note) {
   return Promise.all([send('Emulation.setUserAgentOverride', over), send('Target.setAutoAttach', auto), first ? pageScripts() : null]);
 }
 function asWindows(wc) {
-  if (!wc || wc.isDestroyed() || !cfg.stream_as_windows || cfg.user_agent) return;
+  if (!wc || wc.isDestroyed() || !windowsIdentityOn() || cfg.user_agent) return;
   const dbg = wc.debugger;
   try { if (!dbg.isAttached()) dbg.attach('1.3'); } catch (e) { log(`Windows identity: couldn't attach (${e.message})`); return; }
   windowsIdentity(dbg, { userAgent: cleanUserAgent(), platform: 'Win32', userAgentMetadata: windowsHints() }, m => log(`Windows identity: ${m}`));
@@ -4803,6 +4818,7 @@ app.whenReady().then(() => {
     log(`browser data in ${dir}: ${kinds[st.type] || 'drive type 0x' + Number(st.type).toString(16)}, ${Math.round(st.bavail * st.bsize / 1048576)} MB free`);
   } catch (e) { log(`browser data: couldn't check its drive (${e.message})`); }
   app.on('child-process-gone', (e, d) => log(`${d.type} process gone (${d.reason}${d.exitCode ? ', code ' + d.exitCode : ''})`));
+  log(`browser identity for Luna: ${cfg.user_agent ? 'custom user agent' : windowsIdentityOn() ? 'Google Chrome on Windows' : `Chromium on Linux (${process.arch}), as this device's own browser`} (luna_identity ${cfg.luna_identity || 'auto'})`);
   setTimeout(logGpu, 5000);
   log(`starting Amazon Luna ${VERSION} (${batoceraVersion()}, Electron ${process.versions.electron}, Chrome ${process.versions.chrome})`);
   // the version used last time: an update (from Settings > Updates, or a reinstall) is noted once

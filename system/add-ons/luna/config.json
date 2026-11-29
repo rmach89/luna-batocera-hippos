@@ -20,5 +20,6 @@
   "amazon_passkeys": false,
   "game_list": "off",
   "sign_out_on_exit": false,
-  "electron_version": ""
+  "electron_version": "",
+  "luna_identity": "auto"
 }

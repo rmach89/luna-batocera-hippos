@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.24
+
+- **ARM devices (R36S and other handhelds) tell Luna what they really are.** As a "Windows PC" with a phone's graphics chip and 1 GB of memory, Luna's game player failed as a game started; plain Chromium on the same device, which says it's Chromium on Linux, starts games. On ARM the app now says the same as that browser (Chromium on Linux, its real chip and memory). PCs keep the Windows identity, where games start. `luna_identity` in config.json (`auto`, `windows` or `linux`) picks it by hand; the log says which is in use.
+
 ## 1.0.23
 
 - **Games start on low-memory devices (R36S and other handhelds).** With under 2 GB of memory, Luna's page turned its storage cache off, and its game player then failed ("No such file or directory") right after finding a network path, just before it would ask for a game machine, so the game spun forever. Pages are now told the device has a desktop PC's memory (8 GB), along with the rest of the Windows identity, so Luna takes the same path it does on a PC.
