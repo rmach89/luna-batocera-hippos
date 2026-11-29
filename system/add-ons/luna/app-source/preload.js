@@ -575,7 +575,8 @@ const SMALL_CSS = `@media (max-width: 900px), (max-height: 620px) {
   [data-luna="toast"],[data-luna="home"],[data-luna="glprogress"],#luna-stats{zoom:.7}
   [data-luna="toast"]{white-space:normal;max-width:128vw;text-align:center;box-sizing:border-box}
   #luna-qp{zoom:.66;width:min(560px,94vw)!important}
-}`;
+}
+@media (max-width: 1100px) { #luna-qp{width:min(560px,62vw)} }`;
 if (!ON_APP_PAGE) whenBody(() => {
   const st = document.createElement('style');
   st.setAttribute('data-luna', 'small-screen');

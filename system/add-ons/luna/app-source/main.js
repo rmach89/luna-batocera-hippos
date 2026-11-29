@@ -4382,6 +4382,24 @@ function makeMainWin() {
     }, part ? { partition: part } : {})
   });
   guard(win.webContents);
+  // Small screens (handhelds, 640 x 480): Luna's site doesn't lay itself out
+  // for a screen that small (its "Who's playing" screen ended up off to the
+  // side), so its pages are zoomed out until the page sees a screen at least
+  // 1024 x 600 (luna_min_width / luna_min_height in config.json). Other
+  // sites (Amazon's sign-in) fit small screens by themselves.
+  const fitSmall = () => {
+    const wc = win.webContents;
+    if (win.isDestroyed() || wc.isDestroyed() || !onLunaSite(wc.getURL())) return;
+    const [w, h] = win.getContentSize();
+    const z = Math.max(0.4, Math.min(1, w / (Number(cfg.luna_min_width) || 1024), h / (Number(cfg.luna_min_height) || 600)));
+    if (Math.abs(wc.getZoomFactor() - z) > 0.01) {
+      wc.setZoomFactor(z);
+      log(`small screen (${w} x ${h}): Luna's pages zoomed to ${Math.round(z * 100)}%`);
+    }
+  };
+  win.webContents.on('did-navigate', fitSmall);
+  win.webContents.on('dom-ready', fitSmall);
+  win.on('resize', fitSmall);
   // every Luna page gets the controller wrapper (standard layout for any
   // controller, and the gate the welcome popup uses) as soon as it starts
   // a restricted profile: games started from the dashboard are checked too
