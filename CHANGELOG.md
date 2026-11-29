@@ -2,6 +2,11 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.18
+
+- **More in the log for "a game won't start":** what the device's graphics and video decoding can do, Luna's own errors and warnings, where Luna goes (a game's page, starting a game), permissions the app didn't give, and any helper process that dies.
+- Fixed: the app's own notes from Luna's pages lost their first two letters in the log.
+
 ## 1.0.17
 
 - **Luna's own pages on small screens.** Luna's site doesn't lay itself out for a 640 x 480 screen (its "Who's playing" screen ended up off to the side), so on a small screen its pages are zoomed out until they see a screen of at least 1024 x 600.

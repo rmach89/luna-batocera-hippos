@@ -365,7 +365,9 @@ function setupSession(ses) {
         callback(ok);
         return;
       }
-      callback(okPermissions.has(permission) && rules.hostAllowed(origin, allowList));
+      const ok = okPermissions.has(permission) && rules.hostAllowed(origin, allowList);
+      if (!ok) log(`permission not given: ${permission} for ${hostOf(origin)}`);
+      callback(ok);
     });
     ses.on('will-download', event => { event.preventDefault(); log('blocked a download'); });
   } catch (e) { /* ignore */ }
@@ -4418,9 +4420,23 @@ function makeMainWin() {
   // the stream options' own notes go to the app's log
   // (one parameter: newer engines warn when the old message arguments are asked for;
   // older engines only have them, hence arguments[2])
+  // Luna's own errors and warnings go to the log too (up to 60 per page),
+  // so a game that won't start leaves a trace
+  let siteNotes = 0;
+  win.webContents.on('did-navigate', () => { siteNotes = 0; });
   win.webContents.on('console-message', function (e) {
     const m = String(e && typeof e.message === 'string' ? e.message : arguments[2] || '');
-    if (m.startsWith('[luna] ')) log(m.slice(9, 3009));
+    if (m.startsWith('[luna] ')) { log(m.slice(7, 3007)); return; }
+    const lv = e && e.level !== undefined ? e.level : arguments[1];
+    const bad = lv === 'error' || lv === 'warning' || lv === 2 || lv === 3;
+    if (bad && siteNotes < 60 && onLunaSite(win.webContents.getURL())) {
+      siteNotes++;
+      log(`Luna page ${lv === 'error' || lv === 3 ? 'error' : 'warning'}: ${m.replace(/\s+/g, ' ').slice(0, 400)}`);
+    }
+  });
+  // where Luna goes inside its own page (a game's page, starting a game)
+  win.webContents.on('did-navigate-in-page', (e, url, isMain) => {
+    if (isMain !== false && onLunaSite(url)) log(`Luna: ${new URL(url).pathname}`);
   });
   win.focus();
   win.once('ready-to-show', () => { win.show(); win.focus(); win.webContents.focus(); });
@@ -4604,6 +4620,15 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
+  // for "a game won't start" reports: what the device's graphics and video
+  // decoding can do, and any helper process that dies
+  try {
+    const g = app.getGPUFeatureStatus() || {};
+    const os = require('os');
+    log(`device: ${os.cpus().length} CPU cores, ${Math.round(os.totalmem() / 1048576)} MB memory; graphics: ` +
+      ['gpu_compositing', 'webgl', 'video_decode', 'rasterization'].map(k => `${k.replace('_', ' ')} ${g[k] || '?'}`).join(', '));
+  } catch (e) { /* ignore */ }
+  app.on('child-process-gone', (e, d) => log(`${d.type} process gone (${d.reason}${d.exitCode ? ', code ' + d.exitCode : ''})`));
   setTimeout(logGpu, 5000);
   log(`starting Amazon Luna ${VERSION} (${batoceraVersion()}, Electron ${process.versions.electron}, Chrome ${process.versions.chrome})`);
   // the version used last time: an update (from Settings > Updates, or a reinstall) is noted once
