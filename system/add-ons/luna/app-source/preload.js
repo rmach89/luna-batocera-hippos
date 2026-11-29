@@ -1129,9 +1129,18 @@ function cookieNoticeButton() {
   }
   return null;
 }
-let cookieKeyDown = false;
+let cookieKeyDown = false, cookieLook = 0, cookieHint = 0;
 function checkCookieNotice(s) {
   if (!ON_DASH || OVERLAY_UP || osk.isOpen) return;
+  // while the notice is up and a controller is connected, say how to close it
+  const now = Date.now();
+  if (padCount > 0 && now - cookieLook > 1000) {
+    cookieLook = now;
+    if (now - cookieHint > 3500 && cookieNoticeButton()) {
+      cookieHint = now;
+      toast(TXT.cookieB || 'Press B to close the cookie notice', 4000);
+    }
+  }
   if (s[BTN.B] && !prev[BTN.B]) {
     const b = cookieNoticeButton();
     if (b) { b.click(); appLog('cookie notice closed with B'); }

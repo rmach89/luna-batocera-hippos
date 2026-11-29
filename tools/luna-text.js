@@ -3,6 +3,7 @@
 // gen-i18n.js, so a language here wins over the older text there.
 module.exports = {
   en: {
+    cookieB: "Press B to close the cookie notice",
     secAcct: 'Account',
     best: 'Plays best with an Xbox, PlayStation or Luna controller',
     regionHelp: "Which country's Luna site opens: its games, plans and prices. Austria and Luxembourg use Germany's",
@@ -21,6 +22,7 @@ module.exports = {
     upHelp: "Draws the game at your screen's full resolution and sharpens it, for 4K TVs (Luna sends at most 1080p). Uses more of the GPU"
   },
   fr: {
+    cookieB: "Appuyez sur B pour fermer l'avis sur les cookies",
     secAcct: 'Compte',
     best: 'Idéal avec une manette Xbox, PlayStation ou Luna',
     regionHelp: "Le site Luna du pays qui s'ouvre : ses jeux, abonnements et prix. L'Autriche et le Luxembourg utilisent celui de l'Allemagne",
@@ -39,6 +41,7 @@ module.exports = {
     upHelp: "Affiche le jeu à la pleine résolution de l'écran et l'affine, pour les téléviseurs 4K (Luna envoie au plus du 1080p). Sollicite davantage le GPU"
   },
   es: {
+    cookieB: "Pulsa B para cerrar el aviso de cookies",
     secAcct: 'Cuenta',
     best: 'Funciona mejor con un mando de Xbox, PlayStation o Luna',
     regionHelp: 'El sitio de Luna del país que se abre: sus juegos, planes y precios. Austria y Luxemburgo usan el de Alemania',
@@ -57,6 +60,7 @@ module.exports = {
     upHelp: "Muestra el juego a la resolución completa de la pantalla y lo enfoca, para televisores 4K (Luna envía como máximo 1080p). Usa más la GPU"
   },
   'pt-BR': {
+    cookieB: "Pressione B para fechar o aviso de cookies",
     secAcct: 'Conta',
     best: 'Funciona melhor com um controle Xbox, PlayStation ou Luna',
     regionHelp: 'Qual site do Luna abre: seus jogos, planos e preços. Áustria e Luxemburgo usam o da Alemanha',
@@ -75,6 +79,7 @@ module.exports = {
     upHelp: "Mostra o jogo na resolução total da tela e deixa mais nítido, para TVs 4K (o Luna envia no máximo 1080p). Usa mais a GPU"
   },
   'pt-PT': {
+    cookieB: "Prima B para fechar o aviso de cookies",
     secAcct: 'Conta',
     best: 'Funciona melhor com um comando Xbox, PlayStation ou Luna',
     regionHelp: 'Que site do Luna abre: os seus jogos, planos e preços. A Áustria e o Luxemburgo usam o da Alemanha',
@@ -93,6 +98,7 @@ module.exports = {
     upHelp: "Mostra o jogo à resolução total do ecrã e torna-o mais nítido, para televisores 4K (o Luna envia no máximo 1080p). Usa mais a GPU"
   },
   de: {
+    cookieB: "Drücke B, um den Cookie-Hinweis zu schließen",
     secAcct: 'Konto',
     best: 'Am besten mit einem Xbox-, PlayStation- oder Luna-Controller',
     regionHelp: 'Welche Luna-Seite geöffnet wird: ihre Spiele, Abos und Preise. Österreich und Luxemburg nutzen die deutsche',
@@ -111,6 +117,7 @@ module.exports = {
     upHelp: "Zeigt das Spiel in der vollen Auflösung des Bildschirms und schärft es, für 4K-Fernseher (Luna sendet höchstens 1080p). Beansprucht die GPU stärker"
   },
   it: {
+    cookieB: "Premi B per chiudere l'avviso sui cookie",
     secAcct: 'Account',
     best: 'Si gioca meglio con un controller Xbox, PlayStation o Luna',
     regionHelp: 'Quale sito di Luna si apre: giochi, abbonamenti e prezzi. Austria e Lussemburgo usano quello tedesco',
@@ -129,6 +136,7 @@ module.exports = {
     upHelp: "Mostra il gioco alla risoluzione piena dello schermo e lo rende più nitido, per TV 4K (Luna invia al massimo 1080p). Usa di più la GPU"
   },
   nl: {
+    cookieB: "Druk op B om de cookiemelding te sluiten",
     secAcct: 'Account',
     best: 'Speelt het best met een Xbox-, PlayStation- of Luna-controller',
     regionHelp: 'Welke Luna-site opent: de games, abonnementen en prijzen. Oostenrijk en Luxemburg gebruiken die van Duitsland',
@@ -147,6 +155,7 @@ module.exports = {
     upHelp: "Toont het spel op de volle resolutie van je scherm en maakt het scherper, voor 4K-tv's (Luna stuurt hooguit 1080p). Gebruikt de GPU meer"
   },
   da: {
+    cookieB: "Tryk på B for at lukke cookiemeddelelsen",
     secAcct: 'Konto',
     best: 'Spiller bedst med en Xbox-, PlayStation- eller Luna-controller',
     regionHelp: 'Hvilket lands Luna-side der åbnes: spil, abonnementer og priser. Østrig og Luxembourg bruger Tysklands',
@@ -165,6 +174,7 @@ module.exports = {
     upHelp: "Viser spillet i skærmens fulde opløsning og gør det skarpere, til 4K-tv (Luna sender højst 1080p). Bruger GPU'en mere"
   },
   fi: {
+    cookieB: "Sulje evästeilmoitus painamalla B",
     secAcct: 'Tili',
     best: 'Toimii parhaiten Xbox-, PlayStation- tai Luna-ohjaimella',
     regionHelp: 'Minkä maan Luna-sivusto avautuu: sen pelit, tilaukset ja hinnat. Itävalta ja Luxemburg käyttävät Saksan sivustoa',
@@ -183,6 +193,7 @@ module.exports = {
     upHelp: "Näyttää pelin näytön täydellä tarkkuudella ja terävöittää sen, 4K-televisioille (Luna lähettää enintään 1080p). Kuormittaa näytönohjainta enemmän"
   },
   nb: {
+    cookieB: "Trykk B for å lukke informasjonskapselvarselet",
     secAcct: 'Konto',
     best: 'Fungerer best med en Xbox-, PlayStation- eller Luna-kontroller',
     regionHelp: 'Hvilket lands Luna-side som åpnes: spill, abonnementer og priser. Østerrike og Luxembourg bruker Tysklands',
@@ -201,6 +212,7 @@ module.exports = {
     upHelp: "Viser spillet i skjermens fulle oppløsning og gjør det skarpere, for 4K-TV (Luna sender maks 1080p). Bruker GPU-en mer"
   },
   sv: {
+    cookieB: "Tryck på B för att stänga cookiemeddelandet",
     secAcct: 'Konto',
     best: 'Spelar bäst med en Xbox-, PlayStation- eller Luna-handkontroll',
     regionHelp: 'Vilket lands Luna-sida som öppnas: spel, abonnemang och priser. Österrike och Luxemburg använder Tysklands',
@@ -219,6 +231,7 @@ module.exports = {
     upHelp: "Visar spelet i skärmens fulla upplösning och gör det skarpare, för 4K-tv (Luna skickar högst 1080p). Belastar GPU:n mer"
   },
   pl: {
+    cookieB: "Naciśnij B, aby zamknąć informację o plikach cookie",
     secAcct: 'Konto',
     best: 'Najlepiej działa z kontrolerem Xbox, PlayStation lub Luna',
     regionHelp: 'Która strona Luna się otwiera: jej gry, plany i ceny. Austria i Luksemburg używają niemieckiej',
@@ -237,6 +250,7 @@ module.exports = {
     upHelp: "Wyświetla grę w pełnej rozdzielczości ekranu i wyostrza ją, dla telewizorów 4K (Luna wysyła najwyżej 1080p). Bardziej obciąża GPU"
   },
   cs: {
+    cookieB: "Stiskněte B pro zavření upozornění na cookies",
     secAcct: 'Účet',
     best: 'Nejlépe se hraje s ovladačem Xbox, PlayStation nebo Luna',
     regionHelp: 'Která stránka Luny se otevře: její hry, předplatné a ceny. Rakousko a Lucembursko používají německou',
@@ -255,6 +269,7 @@ module.exports = {
     upHelp: "Zobrazí hru v plném rozlišení obrazovky a zaostří ji, pro 4K televize (Luna posílá nejvýš 1080p). Víc zatěžuje GPU"
   },
   sk: {
+    cookieB: "Stlačte B na zatvorenie upozornenia o súboroch cookie",
     secAcct: 'Účet',
     best: 'Najlepšie sa hrá s ovládačom Xbox, PlayStation alebo Luna',
     regionHelp: 'Ktorá stránka Luny sa otvorí: jej hry, predplatné a ceny. Rakúsko a Luxembursko používajú nemeckú',
@@ -273,6 +288,7 @@ module.exports = {
     upHelp: "Zobrazí hru v plnom rozlíšení obrazovky a zaostrí ju, pre 4K televízory (Luna posiela najviac 1080p). Viac zaťažuje GPU"
   },
   hu: {
+    cookieB: "Nyomd meg a B gombot a sütikről szóló értesítés bezárásához",
     secAcct: 'Fiók',
     best: 'Xbox-, PlayStation- vagy Luna-kontrollerrel a legjobb',
     regionHelp: 'Melyik ország Luna-oldala nyíljon meg: játékai, előfizetései és árai. Ausztria és Luxemburg a németet használja',
@@ -291,6 +307,7 @@ module.exports = {
     upHelp: "A képernyő teljes felbontásán jeleníti meg a játékot, és élesebbé teszi, 4K tévékhez (a Luna legfeljebb 1080p-t küld). Jobban terheli a GPU-t"
   },
   ja: {
+    cookieB: "B ボタンで Cookie の通知を閉じます",
     secAcct: 'アカウント',
     best: 'Xbox・PlayStation・Luna コントローラーがおすすめです',
     regionHelp: 'どの国の Luna サイトを開くか（ゲーム、プラン、価格）。オーストリアとルクセンブルクはドイツのサイトを使います',
@@ -309,6 +326,7 @@ module.exports = {
     upHelp: "4K テレビ向けに、ゲームを画面のフル解像度で表示してシャープにします (Luna からの映像は最大 1080p)。GPU の負荷が増えます"
   },
   ko: {
+    cookieB: "B 버튼을 눌러 쿠키 안내를 닫으세요",
     secAcct: '계정',
     best: 'Xbox, PlayStation 또는 Luna 컨트롤러가 가장 좋습니다',
     regionHelp: '어느 나라의 Luna 사이트를 열지(게임, 요금제, 가격). 오스트리아와 룩셈부르크는 독일 사이트를 사용합니다',

@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.15
+
+- **"Press B to close the cookie notice"** shows at the bottom of the screen while Luna's cookie notice is up and a controller is connected (in all 18 languages).
+
 ## 1.0.14
 
 - **R36S D-pad fixed.** Its D-pad comes after a function key in the handheld's button order, so every direction was off by one (down did left, up did down, right did nothing). It's now read in the right order on the app's screens and handed to Luna that way.
