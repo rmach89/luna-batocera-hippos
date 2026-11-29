@@ -4,7 +4,7 @@ Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is
 
 ## 1.0.20
 
-- **More in the log for "a game won't start":** what Luna shows in its dialogs and alerts (a device or connection message, a queue), the game's video connection as it opens and connects, and the game's video starting to play.
+- **More in the log for "a game won't start":** what Luna shows in its dialogs and alerts (a device or connection message, a queue), the game's video connection as it opens and connects, and the game's video starting to play, and requests that fail or that Luna's servers refuse (the address only, no sign-in details).
 
 ## 1.0.19
 

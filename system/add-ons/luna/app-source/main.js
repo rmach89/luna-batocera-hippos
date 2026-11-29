@@ -424,6 +424,19 @@ function setupSession(ses) {
       callback(ok);
     });
     ses.on('will-download', event => { event.preventDefault(); log('blocked a download'); });
+    // requests that fail or are refused (a game that won't start: Luna's
+    // servers saying no, or a connection that can't be made), up to 80 a run;
+    // the address without its query (no sign-in tokens in the log)
+    let failedLogged = 0;
+    const short = u => { try { const x = new URL(u); return x.host + x.pathname.slice(0, 120); } catch (e) { return String(u).slice(0, 120); } };
+    ses.webRequest.onCompleted(d => {
+      if (d.statusCode >= 400 && failedLogged < 80 && !/\.(png|jpe?g|webp|gif|svg|woff2?|css)$/i.test(d.url.split('?')[0])) {
+        failedLogged++; log(`request refused: ${d.statusCode} ${d.method} ${short(d.url)}`);
+      }
+    });
+    ses.webRequest.onErrorOccurred(d => {
+      if (failedLogged < 80 && !/ERR_ABORTED|ERR_BLOCKED_BY_CLIENT/.test(d.error)) { failedLogged++; log(`request failed: ${d.error} ${d.method} ${short(d.url)}`); }
+    });
   } catch (e) { /* ignore */ }
   try { ses.setUserAgent(cleanUserAgent()); } catch (e) { /* ignore */ }
   // open the connections (DNS + secure handshake) now, so the Luna page
