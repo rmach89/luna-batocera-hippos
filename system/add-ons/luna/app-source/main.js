@@ -373,6 +373,26 @@ const STREAM_WATCH = `(function(){
       pc.addEventListener('connectionstatechange', note);
       pc.addEventListener('iceconnectionstatechange', note);
       pc.addEventListener('track', function (e) { say('game connection ' + id + ': ' + (e.track && e.track.kind) + ' arriving'); });
+      // finding a network path (ICE): Luna sends its request for a game
+      // machine once this is done, so a search that never ends stalls there
+      var cands = {}, gStart = 0;
+      pc.addEventListener('icegatheringstatechange', function () {
+        var g = pc.iceGatheringState;
+        if (g === 'gathering') { gStart = Date.now(); cands = {}; }
+        say('game connection ' + id + ': network search ' + g + (g === 'complete' ? ' after ' + ((Date.now() - gStart) / 1000).toFixed(1) + ' s, found ' + (Object.keys(cands).map(function (k) { return cands[k] + ' ' + k; }).join(', ') || 'nothing') : ''));
+      });
+      pc.addEventListener('icecandidate', function (e) {
+        if (!e.candidate) return;
+        var t = (/ typ (\\w+)/.exec(e.candidate.candidate || '') || [])[1] || '?';
+        var proto = (/ (udp|tcp) /i.exec(e.candidate.candidate || '') || [])[1] || '';
+        var k = t + (proto ? '/' + proto.toLowerCase() : '');
+        cands[k] = (cands[k] || 0) + 1;
+      });
+      pc.addEventListener('icecandidateerror', function (e) {
+        say('game connection ' + id + ': network search problem ' + e.errorCode + ' ' + String(e.errorText || '').slice(0, 80) + ' (' + String(e.url || '').replace(/[?].*$/, '').slice(0, 80) + ')');
+      });
+      pc.addEventListener('signalingstatechange', function () { say('game connection ' + id + ': signalling ' + pc.signalingState); });
+      setTimeout(function () { if (pc.iceGatheringState === 'gathering') say('game connection ' + id + ': still searching for a network path after 20 s, found ' + (Object.keys(cands).map(function (k) { return cands[k] + ' ' + k; }).join(', ') || 'nothing')); }, 20000);
       // a setup step that fails (no common video format, a bad answer...)
       ['createOffer', 'createAnswer', 'setLocalDescription', 'setRemoteDescription', 'addIceCandidate'].forEach(function (m) {
         var f = pc[m];

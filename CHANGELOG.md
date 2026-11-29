@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.22
+
+- **More in the log for "a game won't start":** the game connection's search for a network path (what it finds, any problem reaching Luna's network servers, and a note if it's still searching after 20 seconds) and its signalling steps. On the R36S the connection is set up and then goes no further: Luna waits for this search before asking for a game machine.
+
 ## 1.0.21
 
 - **More in the log for "a game won't start":** where the browser engine keeps its data (the kind of drive and its free space), whether Luna's page can store data (IndexedDB) and how much room it has, the details of errors the page doesn't catch, which video formats the game's connection can receive, and each step of setting up that connection (and why one fails). On the R36S, Luna's game player stops with a "No such file or directory" error from its own storage just as the game's connection opens, and Luna warned that its storage was off.
