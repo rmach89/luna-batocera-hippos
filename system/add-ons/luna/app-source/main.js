@@ -384,6 +384,17 @@ const STREAM_WATCH = `(function(){
     var v = e.target;
     if (v && v.tagName === 'VIDEO' && v.srcObject) say('game video playing: ' + v.videoWidth + ' x ' + v.videoHeight);
   }, true);
+  // an error the page doesn't catch, with where it came from (Luna's game
+  // player failing as it starts)
+  window.addEventListener('error', function (e) {
+    if (!e || e.target !== window) return;
+    var x = e.error, st = x && x.stack ? String(x.stack) : '';
+    say('page error detail: ' + (x && x.name ? x.name + ' ' : '') + (x && x.errno !== undefined ? '(errno ' + x.errno + ') ' : '') + String(e.message || '').slice(0, 200) + (st ? ' | ' + st.replace(/\\s+/g, ' ').slice(0, 700) : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    say('page promise failed: ' + String(r && (r.stack || r.message) || r).replace(/\\s+/g, ' ').slice(0, 500));
+  });
   document.addEventListener('error', function (e) {
     var v = e.target;
     if (v && v.tagName === 'VIDEO') say('video error: ' + (v.error ? v.error.code + ' ' + v.error.message : '?'));
@@ -4495,7 +4506,28 @@ function makeMainWin() {
           if (g) { const i = g.getExtension('WEBGL_debug_renderer_info'); gl = (g instanceof WebGL2RenderingContext ? 'WebGL 2: ' : 'WebGL 1: ') + (i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); } } catch (e) { gl = 'error ' + e.message; }
         let h264 = '?';
         try { if (window.VideoDecoder) { const r = await VideoDecoder.isConfigSupported({ codec: 'avc1.42E01F' }); h264 = r.supported ? 'yes' : 'no'; } else h264 = 'no VideoDecoder'; } catch (e) { h264 = 'error'; }
-        return 'drawing: ' + gl + '; H.264 decoding: ' + h264 + '; WebRTC: ' + (window.RTCPeerConnection ? 'yes' : 'no') + '; WebAssembly: ' + (window.WebAssembly ? 'yes' : 'no');
+        // the page's own storage (IndexedDB): Luna's game player keeps files in it
+        let idb = '?';
+        try {
+          idb = await new Promise(res => {
+            const t = setTimeout(() => res('no answer'), 5000);
+            const rq = indexedDB.open('luna-app-check', 1);
+            rq.onupgradeneeded = () => rq.result.createObjectStore('s');
+            rq.onerror = () => { clearTimeout(t); res('error ' + (rq.error && rq.error.name)); };
+            rq.onsuccess = () => {
+              try {
+                const db = rq.result, tx = db.transaction('s', 'readwrite');
+                tx.objectStore('s').put('x', 'k');
+                tx.oncomplete = () => { clearTimeout(t); db.close(); res('works'); };
+                tx.onerror = tx.onabort = () => { clearTimeout(t); res('write failed ' + (tx.error && tx.error.name)); };
+              } catch (e) { clearTimeout(t); res('error ' + e.name); }
+            };
+          });
+        } catch (e) { idb = 'error ' + e.name; }
+        let quota = '?';
+        try { const q = await navigator.storage.estimate(); quota = Math.round(q.usage / 1048576) + ' of ' + Math.round(q.quota / 1048576) + ' MB used'; } catch (e) { quota = 'error'; }
+        return 'drawing: ' + gl + '; H.264 decoding: ' + h264 + '; WebRTC: ' + (window.RTCPeerConnection ? 'yes' : 'no') + '; WebAssembly: ' + (window.WebAssembly ? 'yes' : 'no') +
+          '; storage (IndexedDB): ' + idb + ', ' + quota;
       })()`).then(r => log(`Luna page can use: ${r}`)).catch(() => { pageProbed = false; });
     }
   });
@@ -4712,6 +4744,15 @@ app.whenReady().then(() => {
     log(`device: ${os.cpus().length} CPU cores, ${Math.round(os.totalmem() / 1048576)} MB memory; graphics: ` +
       ['gpu_compositing', 'webgl', 'video_decode', 'rasterization'].map(k => `${k.replace('_', ' ')} ${g[k] || '?'}`).join(', '));
   } catch (e) { /* ignore */ }
+  // where the browser engine keeps its data (sign-in, Luna's own storage):
+  // the kind of drive and the free space on it. Luna's page needs working
+  // storage (IndexedDB) to start a game.
+  try {
+    const dir = app.getPath('userData');
+    const st = fs.statfsSync(dir);
+    const kinds = { 0xEF53: 'ext4', 0x4d44: 'FAT (vfat)', 0x2011BAB0: 'exFAT', 0x65735546: 'FUSE', 0x9123683E: 'btrfs', 0x01021994: 'tmpfs', 0x58465342: 'xfs', 0x5346544e: 'NTFS', 0xF2F52010: 'f2fs', 0x794c7630: 'overlay' };
+    log(`browser data in ${dir}: ${kinds[st.type] || 'drive type 0x' + Number(st.type).toString(16)}, ${Math.round(st.bavail * st.bsize / 1048576)} MB free`);
+  } catch (e) { log(`browser data: couldn't check its drive (${e.message})`); }
   app.on('child-process-gone', (e, d) => log(`${d.type} process gone (${d.reason}${d.exitCode ? ', code ' + d.exitCode : ''})`));
   setTimeout(logGpu, 5000);
   log(`starting Amazon Luna ${VERSION} (${batoceraVersion()}, Electron ${process.versions.electron}, Chrome ${process.versions.chrome})`);
