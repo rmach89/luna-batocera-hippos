@@ -5,6 +5,7 @@ Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is
 ## 1.0.16
 
 - **On-screen keyboard fits small screens.** It takes at most 60% of the screen's height and is scaled down as a whole on smaller screens, so the page and the box you're typing in stay visible above it. On a handheld (640 x 480) it also drops the name and help lines to give the keys the room.
+- **The app's other bits on Luna's pages fit small screens too:** the message box (it now wraps instead of running off the sides), the "Back to Amazon Luna" button, the game list progress, stream stats and the in-game quick settings panel are scaled down on a handheld's screen.
 
 ## 1.0.15
 

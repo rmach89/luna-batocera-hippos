@@ -566,6 +566,23 @@ function whenBody(fn) {
   else document.addEventListener('DOMContentLoaded', fn, { once: true });
 }
 
+// ---------- small screens: the app's own bits on Luna's and Amazon's pages ----------
+// The message box, the "Back to Amazon Luna" button, the game list progress,
+// stream stats and the in-game quick settings are sized for a TV; on a
+// handheld's 640 x 480 screen they're scaled down (the on-screen keyboard
+// fits itself, see osk.fit).
+const SMALL_CSS = `@media (max-width: 900px), (max-height: 620px) {
+  [data-luna="toast"],[data-luna="home"],[data-luna="glprogress"],#luna-stats{zoom:.7}
+  [data-luna="toast"]{white-space:normal;max-width:128vw;text-align:center;box-sizing:border-box}
+  #luna-qp{zoom:.66;width:min(560px,94vw)!important}
+}`;
+if (!ON_APP_PAGE) whenBody(() => {
+  const st = document.createElement('style');
+  st.setAttribute('data-luna', 'small-screen');
+  st.textContent = SMALL_CSS;
+  (document.head || document.documentElement).appendChild(st);
+});
+
 let toastEl = null;
 let toastTimer = null;
 function toast(msg, ms) {
