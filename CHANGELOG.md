@@ -2,7 +2,7 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
-## Unreleased
+## 1.0.13
 
 - **No scroll bar along the bottom of small screens.** The app's own screens can't be scrolled sideways any more and don't show scroll bars (you move through them with the D-pad).
 
