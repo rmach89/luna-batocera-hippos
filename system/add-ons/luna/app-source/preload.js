@@ -125,6 +125,55 @@ if (ON_XBOX && !ON_DASH && !PASSKEYS) {
 // the stream options, before the page's own scripts make their first request
 if (STREAM_JS) { try { webFrame.executeJavaScript(STREAM_JS); } catch (e) { /* the app adds it on load */ } }
 
+// ---------- small screens (handhelds: 640 x 480 and the like) ----------
+// The app's own screens are laid out for a TV. On a smaller screen they're
+// zoomed out until they fit its width (and, except the long Settings list,
+// its height too), so nothing is cut off at the sides or needs scrolling
+// sideways. Never zoomed in; never below 40%.
+if (ON_APP_PAGE && !/luna-video\.html$/.test(location.pathname)) {
+  const LONG = /luna-(settings|profiles)\.html$/.test(location.pathname);
+  let fitting = false, lastW = 0, lastH = 0;
+  // how much room the page's content takes: what sticks out of a centred
+  // layout (above, or to the left) counts too, not only the scrollable part
+  const extent = () => {
+    let l = 0, t = 0, r = document.documentElement.scrollWidth, b = document.documentElement.scrollHeight;
+    for (const el of document.body.querySelectorAll('*')) {
+      const q = el.getBoundingClientRect();
+      if (!q.width || !q.height || getComputedStyle(el).position === 'fixed') continue;
+      l = Math.min(l, q.left + window.scrollX); t = Math.min(t, q.top + window.scrollY);
+      r = Math.max(r, q.right + window.scrollX); b = Math.max(b, q.bottom + window.scrollY);
+    }
+    return { w: Math.max(1, r - l), h: Math.max(1, b - t) };
+  };
+  const fit = () => {
+    if (fitting || !document.body) return;
+    fitting = true;
+    try {
+      const W = window.innerWidth * webFrame.getZoomFactor(), H = window.innerHeight * webFrame.getZoomFactor();
+      if (W === lastW && H === lastH && fit.done) return;
+      lastW = W; lastH = H;
+      webFrame.setZoomFactor(1);
+      let z = Math.min(1, window.innerWidth / extent().w);
+      if (!LONG) {
+        webFrame.setZoomFactor(z);
+        const h = extent().h;
+        if (h > window.innerHeight + 2) z = Math.min(z, z * (window.innerHeight - 8) / h);
+      }
+      z = Math.max(0.4, Math.min(1, z));
+      webFrame.setZoomFactor(z);
+      fit.done = true;
+      if (z < 0.99) appLog(`small screen (${Math.round(W)} x ${Math.round(H)}): ${location.pathname.split('/').pop()} zoomed to ${Math.round(z * 100)}%`);
+    } catch (e) { /* left as it is */ } finally { fitting = false; }
+  };
+  window.addEventListener('DOMContentLoaded', () => { fit(); setTimeout(fit, 300); });
+  window.addEventListener('load', () => setTimeout(fit, 50));
+  // (a zoom change also fires "resize": only a real change of the window's size counts)
+  window.addEventListener('resize', () => {
+    const z = webFrame.getZoomFactor();
+    if (Math.abs(window.innerWidth * z - lastW) > 4 || Math.abs(window.innerHeight * z - lastH) > 4) { fit.done = false; setTimeout(fit, 50); }
+  });
+}
+
 // write a line to /userdata/system/logs/luna-app.log (for troubleshooting)
 function appLog(msg) { try { ipcRenderer.send('luna-log', String(msg)); } catch (e) { /* ignore */ } }
 
@@ -152,7 +201,7 @@ if (!ON_APP_PAGE) {
   window.addEventListener('gamepadconnected', e => {
     const p = e.gamepad;
     if (!p) return;
-    appLog(`controller: "${p.id}" (${p.mapping === 'standard' ? 'standard layout' : `not a layout the browser knows: ${p.axes.length} axes, ${p.buttons.length} buttons${p.axes.length >= 6 ? ', put into the Xbox layout' : ''}`})`);
+    appLog(`controller: "${p.id}" (${p.mapping === 'standard' ? 'standard layout' : `not a layout the browser knows: ${p.axes.length} axes, ${p.buttons.length} buttons, ${p.axes.length >= 6 ? 'put into the Xbox layout' : 'a handheld: shown to Luna as an Xbox controller'}`})`);
     // back after it dropped out: say so (the message about it going away is replaced)
     if (padLost) { padLost = false; clearTimeout(padLostTimer); toast(TXT.padBack, 2500); appLog('controller reconnected'); }
   });

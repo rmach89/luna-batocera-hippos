@@ -2169,11 +2169,25 @@ const PAD_FIX = `(function(){
   window.__lunaFixPad = function (p) {
     if (!p) return p;
     if (window.__lunaPadFix === false) return p;
-    if (p.mapping === 'standard' || p.axes.length < 6) return p;
+    if (p.mapping === 'standard') return p;
     var a = p.axes, rb = p.buttons, key = p.index + ':' + p.id;
+    function raw(i) { var x = rb[i]; return x ? { pressed: x.pressed, touched: x.touched, value: x.value } : btn(0); }
+    if (a.length < 6) {
+      // A handheld's built-in controls (R36S and other small Linux
+      // handhelds): no analogue triggers, its buttons already in the
+      // standard order (the app's own screens read them that way). Luna
+      // ignores a controller without the standard layout, so it's labelled
+      // as one: buttons 0-16 as they are, the sticks it has.
+      var hb = [];
+      for (var j = 0; j < 17; j++) hb.push(raw(j));
+      return {
+        id: p.id, index: p.index, connected: p.connected, timestamp: p.timestamp, handheld: true,
+        mapping: 'standard', axes: [a[0] || 0, a[1] || 0, a[2] || 0, a[3] || 0], buttons: hb,
+        vibrationActuator: p.vibrationActuator, hapticActuators: p.hapticActuators
+      };
+    }
     var lt = trig(key + 'l', a[2]), rt = trig(key + 'r', a[5]);
     var b = [];
-    function raw(i) { var x = rb[i]; return x ? { pressed: x.pressed, touched: x.touched, value: x.value } : btn(0); }
     if (rb.length >= 13) {
       // A B X Y LB RB LT RT View Menu L3 R3 (Guide) ... already in order
       for (var i = 0; i < 12; i++) b.push(raw(i));
@@ -2197,8 +2211,8 @@ const PAD_FIX = `(function(){
     };
   };
   // Amazon Luna officially takes Xbox and PlayStation controllers only.
-  // A Steam controller (the Steam Deck's controls, the Steam Controller) is
-  // shown to it as an Xbox controller: buttons in the Xbox layout (the fix
+  // A Steam controller (the Steam Deck's controls, the Steam Controller) and
+  // a handheld's built-in controls are shown to it as an Xbox controller: buttons in the Xbox layout (the fix
   // above, for one the browser doesn't know), Xbox's name, rumble passed
   // through. The app's own screens still see (and name) the real controller.
   // (Remove this if Amazon starts supporting them.)
@@ -2207,7 +2221,7 @@ const PAD_FIX = `(function(){
   window.__lunaShowPad = function (p) {
     if (!p) return p;
     var f = window.__lunaFixPad(p);
-    if (!f || f.mapping !== 'standard' || !steam(f.id)) return f;
+    if (!f || f.mapping !== 'standard' || !(steam(f.id) || f.handheld)) return f;
     var bs = [];
     for (var i = 0; i < 17; i++) { var x = f.buttons[i]; bs.push(x ? { pressed: x.pressed, touched: x.touched, value: x.value } : { pressed: false, touched: false, value: 0 }); }
     return {
@@ -2216,7 +2230,7 @@ const PAD_FIX = `(function(){
       vibrationActuator: f.vibrationActuator || p.vibrationActuator, hapticActuators: f.hapticActuators || p.hapticActuators
     };
   };
-  window.__lunaShownAsXbox = function (p) { return !!p && steam(p.id); };
+  window.__lunaShownAsXbox = function (p) { return !!p && (steam(p.id) || (p.mapping !== 'standard' && p.axes && p.axes.length < 6)); };
 })();`;
 // Amazon's sign-in and account pages may read the controller themselves (they
 // newer design has controller navigation). On those pages the app already
