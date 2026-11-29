@@ -131,6 +131,11 @@ if (STREAM_JS) { try { webFrame.executeJavaScript(STREAM_JS); } catch (e) { /* t
 // its height too), so nothing is cut off at the sides or needs scrolling
 // sideways. Never zoomed in; never below 40%.
 if (ON_APP_PAGE && !/luna-video\.html$/.test(location.pathname)) {
+  // No sideways scrolling or scroll bars on the app's own screens: they're
+  // moved through with the D-pad, and a full-width bar plus the up/down
+  // scroll bar's own width made the page a few pixels too wide, which put
+  // a scroll bar at the bottom of a small screen.
+  try { webFrame.insertCSS('html,body{overflow-x:hidden!important}::-webkit-scrollbar{width:0!important;height:0!important;background:transparent!important}'); } catch (e) { /* left as it is */ }
   const LONG = /luna-(settings|profiles)\.html$/.test(location.pathname);
   let fitting = false, lastW = 0, lastH = 0;
   // how much room the page's content takes: what sticks out of a centred
