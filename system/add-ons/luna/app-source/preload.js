@@ -969,7 +969,17 @@ function trigOf(key, v) {
 }
 function xboxButtons(p) {
   const on = i => { const x = p.buttons[i]; return !!x && (x.pressed || x.value > 0.5); };
-  if (p.mapping === 'standard' || PAD_FIX_ON === false || p.axes.length < 6) return p.buttons.map((b, i) => on(i));
+  if (p.mapping === 'standard' || PAD_FIX_ON === false) return p.buttons.map((b, i) => on(i));
+  if (p.axes.length < 6) {
+    // a handheld's built-in controls (R36S): A B X Y L1 R1 L2 R2 Select
+    // Start L3 R3 in order, then a function key, then the D-pad (up, down,
+    // left, right); the D-pad goes where the standard layout has it
+    if (p.buttons.length < 17) return p.buttons.map((b, i) => on(i));
+    const b = [];
+    for (let i = 0; i < 12; i++) b.push(on(i));
+    b.push(on(13), on(14), on(15), on(16), on(12));
+    return b;
+  }
   const a = p.axes, n = p.buttons.length, key = p.index + ':' + p.id;
   const lt = trigOf(key + 'l', a[2]) > 0.5, rt = trigOf(key + 'r', a[5]) > 0.5;
   let b;
@@ -1102,6 +1112,39 @@ function sendPickToggle(how) {
 // (racing games hold both triggers); a second's hold; once per hold.
 const PICK_COMBO = [6, 7], PICK_HOLD_MS = 1000;
 let pickSince = 0, pickDone = false;
+// B (or Esc) closes the cookie notice on Luna's pages: on a controller
+// Luna doesn't take, there's otherwise no way past it.
+function cookieNoticeButton() {
+  for (const el of document.querySelectorAll('[role="dialog"], [aria-modal="true"], div, section')) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 150 || r.height < 80 || r.width > window.innerWidth * 0.98) continue;
+    const t = (el.innerText || '').slice(0, 1500);
+    if (!/cookie/i.test(t) || t.length > 1500) continue;
+    const btns = Array.from(el.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]'))
+      .filter(b => { const q = b.getBoundingClientRect(); return q.width > 0 && q.height > 0; });
+    if (btns.length && btns.length <= 3) {
+      // the one that says yes (accept / I understand / OK), else the first
+      return btns.find(b => /understand|accept|agree|ok\b|got it|continue|verstanden|akzept|accepter|compris|accett|aceptar|entendido|begrepen|accepteren|rozumiem|akceptuj|aceitar|entendi|jag förstår|godkänn/i.test(b.innerText || b.value || '')) || btns[0];
+    }
+  }
+  return null;
+}
+let cookieKeyDown = false;
+function checkCookieNotice(s) {
+  if (!ON_DASH || OVERLAY_UP || osk.isOpen) return;
+  if (s[BTN.B] && !prev[BTN.B]) {
+    const b = cookieNoticeButton();
+    if (b) { b.click(); appLog('cookie notice closed with B'); }
+  }
+}
+if (ON_DASH) {
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || cookieKeyDown) return;
+    const b = cookieNoticeButton();
+    if (b) { cookieKeyDown = true; e.preventDefault(); e.stopPropagation(); b.click(); appLog('cookie notice closed with Esc'); }
+  }, true);
+  window.addEventListener('keyup', e => { if (e.key === 'Escape') cookieKeyDown = false; }, true);
+}
 function checkPickCombo(s) {
   if (!ON_DASH || OVERLAY_UP || osk.isOpen || qpStreaming()) { pickSince = 0; return; }
   if (PICK_COMBO.every(b => s[b])) {
@@ -1864,6 +1907,7 @@ function tick() {
   checkExit(s);
   checkMenuHold(s);
   checkPickCombo(s);
+  checkCookieNotice(s);
   checkQuickCombo(s);
   checkRowHold(s);
   if (ON_INTRO) updateIntroKeys();

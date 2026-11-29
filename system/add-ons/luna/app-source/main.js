@@ -2177,9 +2177,15 @@ const PAD_FIX = `(function(){
       // handhelds): no analogue triggers, its buttons already in the
       // standard order (the app's own screens read them that way). Luna
       // ignores a controller without the standard layout, so it's labelled
-      // as one: buttons 0-16 as they are, the sticks it has.
+      // as one, its D-pad moved to where the standard layout has it.
+      // R36S and the like: A B X Y L1 R1 L2 R2 Select Start L3 R3, a
+      // function key (12), then the D-pad (13-16); standard has the D-pad
+      // at 12-15 and the Guide button at 16
       var hb = [];
-      for (var j = 0; j < 17; j++) hb.push(raw(j));
+      if (rb.length >= 17) {
+        for (var j = 0; j < 12; j++) hb.push(raw(j));
+        hb.push(raw(13), raw(14), raw(15), raw(16), raw(12));
+      } else for (var j = 0; j < 17; j++) hb.push(raw(j));
       return {
         id: p.id, index: p.index, connected: p.connected, timestamp: p.timestamp, handheld: true,
         mapping: 'standard', axes: [a[0] || 0, a[1] || 0, a[2] || 0, a[3] || 0], buttons: hb,
