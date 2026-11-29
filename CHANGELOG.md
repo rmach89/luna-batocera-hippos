@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.19
+
+- **The D-pad goes where you point it** with "Move around Luna with the app" on (and on Amazon's sign-in pages): down goes to what's below, not along the row first; with nothing that way it stays put.
+
 ## 1.0.18
 
 - **More in the log for "a game won't start":** what the device's graphics and video decoding can do, Luna's own errors and warnings, where Luna goes (a game's page, starting a game), permissions the app didn't give, and any helper process that dies.

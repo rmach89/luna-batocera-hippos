@@ -1377,6 +1377,40 @@ function moveFocus(dir) {
   next.scrollIntoView({ block: 'center', inline: 'nearest' });
 }
 
+// The D-pad moves to the nearest item in that direction on screen (down
+// goes to what's below, not to the next item in the row); with nothing that
+// way it stays put. With nothing selected yet it starts at the first item.
+function moveDir(dx, dy) {
+  const cur = document.activeElement;
+  const list = focusables();
+  if (!cur || cur === document.body || list.indexOf(cur) < 0 || !list.length) { moveFocus(dx + dy > 0 ? 1 : -1); return; }
+  const a = cur.getBoundingClientRect();
+  const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bestScore = Infinity;
+  for (const el of list) {
+    if (el === cur || el.contains(cur) || cur.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let along, across;
+    if (dy) {
+      // below / above: past the current item's edge, overlap counts as in line
+      along = dy > 0 ? r.top - a.bottom + 1 : a.top - r.bottom + 1;
+      if (dy > 0 ? cy <= ay + 2 : cy >= ay - 2) continue;
+      across = Math.max(0, Math.max(r.left, a.left) < Math.min(r.right, a.right) ? 0 : Math.abs(cx - ax));
+    } else {
+      along = dx > 0 ? r.left - a.right + 1 : a.left - r.right + 1;
+      if (dx > 0 ? cx <= ax + 2 : cx >= ax - 2) continue;
+      across = Math.max(0, Math.max(r.top, a.top) < Math.min(r.bottom, a.bottom) ? 0 : Math.abs(cy - ay));
+    }
+    const score = Math.max(0, along) + across * 3;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (!best) return;   // nothing that way: stay put (not off along the row)
+  best.focus({ preventScroll: true });
+  best.scrollIntoView({ block: 'center', inline: 'nearest' });
+}
+
 function isTextBox(el) {
   if (!el) return false;
   if (el.tagName === 'TEXTAREA') return !el.readOnly;
@@ -1813,8 +1847,10 @@ function onPress(b) {
     else if (b === BTN.B) osk.close();
     return;
   }
-  if (b === BTN.UP || b === BTN.LEFT) moveFocus(-1);
-  else if (b === BTN.DOWN || b === BTN.RIGHT) moveFocus(1);
+  if (b === BTN.UP) moveDir(0, -1);
+  else if (b === BTN.DOWN) moveDir(0, 1);
+  else if (b === BTN.LEFT) moveDir(-1, 0);
+  else if (b === BTN.RIGHT) moveDir(1, 0);
   else if (b === BTN.A) activate(document.activeElement);
   else if (b === BTN.B) { if (history.length > 1) history.back(); }
 }
@@ -1857,8 +1893,10 @@ function dashPress(b) {
   // Settings > Controller > "Move around Luna with the app": the app's own
   // D-pad navigation, for when Luna's pages don't react to the controller
   if (DASH_NAV) {
-    if (b === BTN.UP || b === BTN.LEFT) { moveFocus(-1); return; }
-    if (b === BTN.DOWN || b === BTN.RIGHT) { moveFocus(1); return; }
+    if (b === BTN.UP) { moveDir(0, -1); return; }
+    if (b === BTN.DOWN) { moveDir(0, 1); return; }
+    if (b === BTN.LEFT) { moveDir(-1, 0); return; }
+    if (b === BTN.RIGHT) { moveDir(1, 0); return; }
     if (b === BTN.A && !isTextBox(document.activeElement)) { activate(document.activeElement); return; }
     if (b === BTN.B) { if (history.length > 1) history.back(); return; }
   }
