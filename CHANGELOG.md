@@ -2,7 +2,7 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
-## Unreleased
+## 1.0.12
 
 - **Small screens (R36S and other 640 x 480 handhelds):** the app's own screens (the welcome screen, Settings, messages) zoom out to fit the screen instead of being cut off at the sides.
 - **Handheld controls work on Luna's pages.** A handheld's built-in controls (R36S and the like) weren't in a layout the browser knows, so Luna ignored them (you couldn't even close the cookie notice). They're now handed to Luna as a standard Xbox controller, as the app's own screens already read them.
