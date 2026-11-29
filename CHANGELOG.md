@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.20
+
+- **More in the log for "a game won't start":** what Luna shows in its dialogs and alerts (a device or connection message, a queue), the game's video connection as it opens and connects, and the game's video starting to play.
+
 ## 1.0.19
 
 - **Games on devices whose graphics chip the engine won't use (R36S and other small ARM handhelds).** Such a device had no WebGL at all, which Luna's game player needs; it now gets WebGL drawn by the processor instead. (Slower than a graphics chip, but it lets the game start.)

@@ -354,6 +354,54 @@ const sessionsReady = new Set();
 let unlockLogged = false, socialLogged = false, analyticsLogged = false;
 function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return ''; } }
 let pageProbed = false;
+const STREAM_WATCH = `(function(){
+  if (window.__lunaWatch) return;
+  window.__lunaWatch = 1;
+  var say = function (m) { try { console.log('[luna] ' + m); } catch (e) {} };
+  // the game's video connection (WebRTC): made, and how it goes
+  var RPC = window.RTCPeerConnection;
+  if (RPC) {
+    var n = 0;
+    var Wrapped = function () {
+      var pc = new (Function.prototype.bind.apply(RPC, [null].concat([].slice.call(arguments))))();
+      var id = ++n, last = '';
+      say('game connection ' + id + ': opened');
+      var note = function () {
+        var st = pc.connectionState + '/' + pc.iceConnectionState;
+        if (st !== last) { last = st; say('game connection ' + id + ': ' + st); }
+      };
+      pc.addEventListener('connectionstatechange', note);
+      pc.addEventListener('iceconnectionstatechange', note);
+      pc.addEventListener('track', function (e) { say('game connection ' + id + ': ' + (e.track && e.track.kind) + ' arriving'); });
+      return pc;
+    };
+    Wrapped.prototype = RPC.prototype;
+    Object.setPrototypeOf(Wrapped, RPC);
+    window.RTCPeerConnection = Wrapped;
+  }
+  // a video that starts playing (the game's picture)
+  document.addEventListener('playing', function (e) {
+    var v = e.target;
+    if (v && v.tagName === 'VIDEO' && v.srcObject) say('game video playing: ' + v.videoWidth + ' x ' + v.videoHeight);
+  }, true);
+  document.addEventListener('error', function (e) {
+    var v = e.target;
+    if (v && v.tagName === 'VIDEO') say('video error: ' + (v.error ? v.error.code + ' ' + v.error.message : '?'));
+  }, true);
+  // what Luna shows in its dialogs and alerts (device not supported,
+  // connection problems, a queue...): once each
+  var seen = {};
+  var look = function () {
+    var els = document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="alert"], [aria-modal="true"]');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 300);
+      if (t && !seen[t] && !/cookie/i.test(t)) { seen[t] = 1; say('Luna shows: ' + t); }
+    }
+  };
+  var timer = null;
+  new MutationObserver(function () { if (!timer) timer = setTimeout(function () { timer = null; look(); }, 700); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+})();`;
 function setupSession(ses) {
   if (sessionsReady.has(ses)) return;
   sessionsReady.add(ses);
@@ -4422,6 +4470,9 @@ function makeMainWin() {
     wc.executeJavaScript(`${PAD_GATE} window.__lunaPadFix = ${cfg.controller_fix !== false};` +
       (overlay ? ' window.__lunaPadsBlocked = true;' : '')).catch(() => { /* page between loads */ });
     if (onXboxPlay(wc.getURL())) wc.executeJavaScript(streamScript()).catch(() => { /* page between loads */ });
+    // Luna's side of starting a game, for the log: its messages and dialogs
+    // (what it says on screen), the game's video connection and its video
+    if (onLunaSite(wc.getURL())) wc.executeJavaScript(STREAM_WATCH).catch(() => { /* page between loads */ });
     // once a run: what the page itself gets for drawing and decoding video
     if (!pageProbed && onLunaSite(wc.getURL())) {
       pageProbed = true;
