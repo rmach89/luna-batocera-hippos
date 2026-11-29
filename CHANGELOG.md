@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.16
+
+- **On-screen keyboard fits small screens.** It takes at most 60% of the screen's height and is scaled down as a whole on smaller screens, so the page and the box you're typing in stay visible above it. On a handheld (640 x 480) it also drops the name and help lines to give the keys the room.
+
 ## 1.0.15
 
 - **"Press B to close the cookie notice"** shows at the bottom of the screen while Luna's cookie notice is up and a controller is connected (in all 18 languages).

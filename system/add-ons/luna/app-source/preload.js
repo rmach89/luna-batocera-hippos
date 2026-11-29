@@ -1497,7 +1497,10 @@ const osk = {
     const shown = isPw ? '•'.repeat(value.length) : value;
     const label = t.getAttribute('aria-label') || t.getAttribute('placeholder') || t.name || TXT.kText;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    let html = `<div style="margin:0 0 6px;color:#9fd88a;font-size:18px">${esc(label)}</div>`;
+    // a small screen (handhelds, 640 x 480): no name line or help line, so
+    // the keys get the room; fit() below scales the rest
+    const small = window.innerHeight < 620 || window.innerWidth < 900;
+    let html = small ? '' : `<div style="margin:0 0 6px;color:#9fd88a;font-size:18px">${esc(label)}</div>`;
     html += `<div style="background:#222;border:2px solid #444;border-radius:8px;padding:10px 14px;min-height:30px;margin-bottom:14px;word-break:break-all">` +
       `${esc(shown.slice(0, cs))}<span style="color:${GREEN}">▏</span>${esc(shown.slice(cs))}</div>`;
     if (this.numeric) html += '<div style="max-width:720px;margin:0 auto">';
@@ -1514,11 +1517,25 @@ const osk = {
       html += '</div>';
     });
     if (this.numeric) html += '</div>';
-    html += '<div style="font-size:16px;color:#aaa;text-align:center;margin-top:6px">' +
+    if (!small) html += '<div style="font-size:16px;color:#aaa;text-align:center;margin-top:6px">' +
       padHintHtml(this.numeric ? 'Controller: A type · X delete · B hide · Menu done' : 'Controller: A type · X delete · Y shift · B hide · Menu done') +
       ' &nbsp;|&nbsp; or type on your keyboard, or click the keys</div>';
     this.kind = glyphKind;
     this.el.innerHTML = html;
+    this.fit(small);
+  },
+
+  // The keyboard takes at most 60% of the screen's height (so the page and
+  // the box being typed in stay visible above it), scaled down as a whole on
+  // smaller screens; never scaled up.
+  fit(small) {
+    const box = this.el;
+    box.style.zoom = '1';
+    box.style.padding = small ? '8px 2% 10px' : '18px 3% 22px';
+    const h = box.getBoundingClientRect().height || 1;
+    const z = Math.max(0.45, Math.min(1, (window.innerHeight * 0.6) / h));
+    box.style.zoom = String(z);
+    if (this.isOpen) document.body.style.paddingBottom = `${Math.ceil(box.getBoundingClientRect().height) + 20}px`;
   },
 
   open(target) {
@@ -1545,7 +1562,7 @@ const osk = {
       this.render();
       // keep the box visible above the keyboard
       if (!wasOpen) this.oldPad = document.body.style.paddingBottom;
-      document.body.style.paddingBottom = `${this.el.offsetHeight + 20}px`;
+      document.body.style.paddingBottom = `${Math.ceil(this.el.getBoundingClientRect().height) + 20}px`;
       try { target.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ }
     });
   },
