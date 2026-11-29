@@ -3972,9 +3972,22 @@ function windowsHints() {
 // from other sites (Luna's sign-in and game frames run in their own
 // process) and in background workers, each of which the protocol hands over
 // as it starts, held until it's been told.
+// What the page is told about the device's memory: a desktop PC's
+// (navigator.deviceMemory 8, the most Chrome ever reports). On a device
+// with under 2 GB (R36S and other handhelds) Luna's page takes another
+// path: its storage cache turns itself off, and its game player then fails
+// ("No such file or directory") just as it would ask for a game machine,
+// so the game never starts.
+const DEVICE_MEMORY_JS = "try{Object.defineProperty(Object.getPrototypeOf(navigator),'deviceMemory',{get:function(){return 8},configurable:true})}catch(e){}";
 function windowsIdentity(dbg, over, note) {
   const send = (m, p, sid) => dbg.sendCommand(m, p || {}, sid).catch(e => { note(`${m}: ${e.message}`); });
   const auto = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true };
+  // in a page or frame: every document it loads from now on, and the one it has
+  const pageScripts = sid => Promise.all([
+    send('Page.addScriptToEvaluateOnNewDocument', { source: DEVICE_MEMORY_JS, runImmediately: true }, sid),
+    // (a frame with no document yet has nothing to run it in: nothing to note)
+    dbg.sendCommand('Runtime.evaluate', { expression: DEVICE_MEMORY_JS }, sid).catch(() => {}),
+  ]);
   if (!dbg.__lunaWin) {
     dbg.__lunaWin = true;
     dbg.on('message', (event, method, params) => {
@@ -3983,14 +3996,16 @@ function windowsIdentity(dbg, over, note) {
       const page = type === 'iframe' || type === 'page';
       Promise.all([
         send(page ? 'Emulation.setUserAgentOverride' : 'Network.setUserAgentOverride', dbg.__lunaOver, sid),
-        page ? send('Target.setAutoAttach', auto, sid)
-          // a worker: its navigator.platform too, before its first line runs
-          : send('Runtime.evaluate', { expression: "try{Object.defineProperty(Object.getPrototypeOf(navigator),'platform',{get:function(){return 'Win32'},configurable:true})}catch(e){}" }, sid),
+        page ? Promise.all([send('Target.setAutoAttach', auto, sid), pageScripts(sid)])
+          // a worker: its navigator.platform and memory too, before its first line runs
+          : send('Runtime.evaluate', { expression: "try{Object.defineProperty(Object.getPrototypeOf(navigator),'platform',{get:function(){return 'Win32'},configurable:true})}catch(e){}" + DEVICE_MEMORY_JS }, sid),
       ]).then(() => send('Runtime.runIfWaitingForDebugger', {}, sid));
     });
   }
   dbg.__lunaOver = over;
-  return Promise.all([send('Emulation.setUserAgentOverride', over), send('Target.setAutoAttach', auto)]);
+  const first = !dbg.__lunaScripts;
+  dbg.__lunaScripts = true;
+  return Promise.all([send('Emulation.setUserAgentOverride', over), send('Target.setAutoAttach', auto), first ? pageScripts() : null]);
 }
 function asWindows(wc) {
   if (!wc || wc.isDestroyed() || !cfg.stream_as_windows || cfg.user_agent) return;
