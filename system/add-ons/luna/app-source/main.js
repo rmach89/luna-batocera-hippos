@@ -317,6 +317,10 @@ if (SAFE_ARG) { cfg.gpu_acceleration = false; cfg.split_players = 0; }
 const GPU_AT_START = cfg.gpu_acceleration;
 const SPLIT_AT_START = cfg.split_players;
 const APP_START = Date.now();
+// A device whose graphics chip the engine won't use (blocklisted, or GPU
+// acceleration failing, as on small ARM handhelds) still gets WebGL, drawn
+// by the processor (SwiftShader): without it Luna's game player can't start.
+app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 if (GPU_AT_START) {
   app.commandLine.appendSwitch('ignore-gpu-blocklist');
   app.commandLine.appendSwitch('enable-gpu-rasterization');
@@ -349,10 +353,12 @@ function curSession() { return sessionFor(curProfile); }
 const sessionsReady = new Set();
 let unlockLogged = false, socialLogged = false, analyticsLogged = false;
 function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return ''; } }
+let pageProbed = false;
 function setupSession(ses) {
   if (sessionsReady.has(ses)) return;
   sessionsReady.add(ses);
-  const okPermissions = new Set(['fullscreen', 'pointerLock', 'keyboardLock', 'clipboard-sanitized-write']);
+  // (screen-wake-lock: Luna asks for it when a game starts, to keep the screen on)
+  const okPermissions = new Set(['fullscreen', 'pointerLock', 'keyboardLock', 'clipboard-sanitized-write', 'screen-wake-lock', 'wake-lock']);
   try {
     ses.setPermissionRequestHandler((wc, permission, callback, details) => {
       const origin = (details && (details.requestingUrl || details.securityOrigin)) || wc.getURL();
@@ -4416,6 +4422,18 @@ function makeMainWin() {
     wc.executeJavaScript(`${PAD_GATE} window.__lunaPadFix = ${cfg.controller_fix !== false};` +
       (overlay ? ' window.__lunaPadsBlocked = true;' : '')).catch(() => { /* page between loads */ });
     if (onXboxPlay(wc.getURL())) wc.executeJavaScript(streamScript()).catch(() => { /* page between loads */ });
+    // once a run: what the page itself gets for drawing and decoding video
+    if (!pageProbed && onLunaSite(wc.getURL())) {
+      pageProbed = true;
+      wc.executeJavaScript(`(async () => {
+        let gl = 'none';
+        try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl');
+          if (g) { const i = g.getExtension('WEBGL_debug_renderer_info'); gl = (g instanceof WebGL2RenderingContext ? 'WebGL 2: ' : 'WebGL 1: ') + (i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); } } catch (e) { gl = 'error ' + e.message; }
+        let h264 = '?';
+        try { if (window.VideoDecoder) { const r = await VideoDecoder.isConfigSupported({ codec: 'avc1.42E01F' }); h264 = r.supported ? 'yes' : 'no'; } else h264 = 'no VideoDecoder'; } catch (e) { h264 = 'error'; }
+        return 'drawing: ' + gl + '; H.264 decoding: ' + h264 + '; WebRTC: ' + (window.RTCPeerConnection ? 'yes' : 'no') + '; WebAssembly: ' + (window.WebAssembly ? 'yes' : 'no');
+      })()`).then(r => log(`Luna page can use: ${r}`)).catch(() => { pageProbed = false; });
+    }
   });
   // the stream options' own notes go to the app's log
   // (one parameter: newer engines warn when the old message arguments are asked for;
@@ -4431,7 +4449,9 @@ function makeMainWin() {
     const bad = lv === 'error' || lv === 'warning' || lv === 2 || lv === 3;
     if (bad && siteNotes < 60 && onLunaSite(win.webContents.getURL())) {
       siteNotes++;
-      log(`Luna page ${lv === 'error' || lv === 3 ? 'error' : 'warning'}: ${m.replace(/\s+/g, ' ').slice(0, 400)}`);
+      const src = e && e.sourceId !== undefined ? e.sourceId : arguments[4], line = e && e.lineNumber !== undefined ? e.lineNumber : arguments[3];
+      const where = src ? ` (${String(src).replace(/^https?:\/\/[^/]+/, '').split('?')[0].slice(-80)}${line ? ':' + line : ''})` : '';
+      log(`Luna page ${lv === 'error' || lv === 3 ? 'error' : 'warning'}: ${m.replace(/\s+/g, ' ').slice(0, 400)}${where}`);
     }
   });
   // where Luna goes inside its own page (a game's page, starting a game)

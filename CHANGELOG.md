@@ -4,6 +4,9 @@ Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is
 
 ## 1.0.19
 
+- **Games on devices whose graphics chip the engine won't use (R36S and other small ARM handhelds).** Such a device had no WebGL at all, which Luna's game player needs; it now gets WebGL drawn by the processor instead. (Slower than a graphics chip, but it lets the game start.)
+- **Luna may keep the screen on during a game** (it asks for that as a game starts; the app used to say no).
+- More in the log: what Luna's page can use for drawing and video decoding, and where each of Luna's own errors comes from.
 - **The D-pad goes where you point it** with "Move around Luna with the app" on (and on Amazon's sign-in pages): down goes to what's below, not along the row first; with nothing that way it stays put.
 
 ## 1.0.18
