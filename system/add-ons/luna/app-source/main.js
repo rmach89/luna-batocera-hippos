@@ -373,6 +373,17 @@ const STREAM_WATCH = `(function(){
       pc.addEventListener('connectionstatechange', note);
       pc.addEventListener('iceconnectionstatechange', note);
       pc.addEventListener('track', function (e) { say('game connection ' + id + ': ' + (e.track && e.track.kind) + ' arriving'); });
+      // a setup step that fails (no common video format, a bad answer...)
+      ['createOffer', 'createAnswer', 'setLocalDescription', 'setRemoteDescription', 'addIceCandidate'].forEach(function (m) {
+        var f = pc[m];
+        if (typeof f !== 'function') return;
+        pc[m] = function () {
+          var r;
+          try { r = f.apply(pc, arguments); } catch (err) { say('game connection ' + id + ': ' + m + ' failed: ' + (err && (err.name + ' ' + err.message))); throw err; }
+          if (r && typeof r.then === 'function') r.then(function () { if (m !== 'addIceCandidate') say('game connection ' + id + ': ' + m + ' ok'); }, function (err) { say('game connection ' + id + ': ' + m + ' failed: ' + (err && (err.name + ' ' + err.message))); });
+          return r;
+        };
+      });
       return pc;
     };
     Wrapped.prototype = RPC.prototype;
@@ -4524,10 +4535,13 @@ function makeMainWin() {
             };
           });
         } catch (e) { idb = 'error ' + e.name; }
+        // the video formats the game's connection can receive (Luna streams H.264)
+        let rtc = '?';
+        try { const c = (RTCRtpReceiver.getCapabilities('video') || {}).codecs || []; rtc = Array.from(new Set(c.map(x => x.mimeType.replace('video/', '')).filter(m => !/rtx|red|ulpfec|flexfec/i.test(m)))).join(' ') || 'none'; } catch (e) { rtc = 'error'; }
         let quota = '?';
         try { const q = await navigator.storage.estimate(); quota = Math.round(q.usage / 1048576) + ' of ' + Math.round(q.quota / 1048576) + ' MB used'; } catch (e) { quota = 'error'; }
         return 'drawing: ' + gl + '; H.264 decoding: ' + h264 + '; WebRTC: ' + (window.RTCPeerConnection ? 'yes' : 'no') + '; WebAssembly: ' + (window.WebAssembly ? 'yes' : 'no') +
-          '; storage (IndexedDB): ' + idb + ', ' + quota;
+          '; storage (IndexedDB): ' + idb + ', ' + quota + '; game video formats (WebRTC): ' + rtc;
       })()`).then(r => log(`Luna page can use: ${r}`)).catch(() => { pageProbed = false; });
     }
   });

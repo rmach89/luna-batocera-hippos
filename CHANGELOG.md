@@ -4,7 +4,7 @@ Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is
 
 ## 1.0.21
 
-- **More in the log for "a game won't start":** where the browser engine keeps its data (the kind of drive and its free space), whether Luna's page can store data (IndexedDB) and how much room it has, and the details of errors the page doesn't catch. On the R36S, Luna's game player stops with a "No such file or directory" error from its own storage just as the game's connection opens, and Luna warned that its storage was off.
+- **More in the log for "a game won't start":** where the browser engine keeps its data (the kind of drive and its free space), whether Luna's page can store data (IndexedDB) and how much room it has, the details of errors the page doesn't catch, which video formats the game's connection can receive, and each step of setting up that connection (and why one fails). On the R36S, Luna's game player stops with a "No such file or directory" error from its own storage just as the game's connection opens, and Luna warned that its storage was off.
 
 ## 1.0.20
 
