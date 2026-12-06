@@ -1,4 +1,5 @@
 /* Stand-in for libcups.so.2 (the CUPS printing library).
+ * Source of the stand-in libcups.so.2 in system/add-ons/luna/lib/<arch>/ (not installed).
  * Provides every libcups 2.x function name, so programs that require
  * libcups can start on systems without printing support. Every
  * function does nothing: no printers, no jobs, no connections.

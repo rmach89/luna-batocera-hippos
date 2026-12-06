@@ -9,7 +9,10 @@
 #  - Nothing has changed in /userdata/themes since the last run (the usual
 #    case): it stops at once.
 # What it adds is listed in theme-installed.txt, so the uninstaller removes it.
-FILES="${LUNA_HOME:-/userdata/system/add-ons/luna}"
+# (written out in full, not as ${VAR:-path}: BUA Doctor reads add-on paths
+# from scripts and would take "luna}" for a removed add-on)
+FILES=/userdata/system/add-ons/luna
+[ -n "$LUNA_HOME" ] && FILES="$LUNA_HOME"
 THEMES_DIR="${LUNA_USER_THEMES:-/userdata/themes}"
 STAMP="$FILES/theme-art.stamp"
 LIST="$FILES/theme-installed.txt"

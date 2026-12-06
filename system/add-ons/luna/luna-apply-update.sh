@@ -6,7 +6,10 @@
 # the profiles, sign-ins, PIN and picked games, and also gets the newest
 # browser engine. While it runs, /tmp/luna-updating exists and the
 # launcher waits for it before starting the app again.
-FILES="${LUNA_FILES:-/userdata/system/add-ons/luna}"
+# (written out in full, not as ${VAR:-path}: BUA Doctor reads add-on paths
+# from scripts and would take "luna}" for a removed add-on)
+FILES=/userdata/system/add-ons/luna
+[ -n "$LUNA_FILES" ] && FILES="$LUNA_FILES"
 ST="$FILES/update-staged"
 LOCK="${LUNA_UPDATE_LOCK:-/tmp/luna-updating}"
 say() { echo "$(date): app update: $*"; }

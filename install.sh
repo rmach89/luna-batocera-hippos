@@ -23,7 +23,11 @@ FILES=$USERDATA/system/add-ons/luna
 LOGDIR=$USERDATA/system/logs
 
 say()  { echo "[Amazon Luna] $*"; }
-fail() { echo "[Amazon Luna] ERROR: $*" >&2; exit 1; }
+# the temporary download folder is removed here and after installing, not by
+# an EXIT trap: BUA sources this script in its own shell, whose EXIT trap
+# cleans up BUA's own files and mustn't be replaced
+TMPD=
+fail() { echo "[Amazon Luna] ERROR: $*" >&2; [ -n "$TMPD" ] && rm -rf "$TMPD"; exit 1; }
 
 [ -d "$USERDATA/system" ] || fail "This must be run on Batocera or HippOS ($USERDATA/system not found)."
 # Which system is this? HippOS has /usr/share/hippos/version, Batocera
@@ -108,12 +112,12 @@ fi
 # Only when this script sits in a full copy of the repository (a git clone)
 # does it install that copy instead (for testing changes).
 # LUNA_REPO / LUNA_BRANCH pick another repository or branch.
-# LUNA_REF=v1.0.24 installs that tagged version instead (a git tag, no zip):
+# LUNA_REF=v1.0.25 installs that tagged version instead (a git tag, no zip):
 # for anyone who wants a fixed version, such as a HippOS catalog entry.
 REPO="${LUNA_REPO:-rmach89/luna-batocera-hippos}"
 BRANCH="${LUNA_BRANCH:-main}"
 if [ -n "$LUNA_REF" ]; then
-    case "$LUNA_REF" in *[!A-Za-z0-9._-]*) fail "LUNA_REF must be a tag such as v1.0.24." ;; esac
+    case "$LUNA_REF" in *[!A-Za-z0-9._-]*) fail "LUNA_REF must be a tag such as v1.0.25." ;; esac
     TARBALL="${LUNA_TARBALL_URL:-https://codeload.github.com/$REPO/tar.gz/refs/tags/$LUNA_REF}"
     BRANCH="tag $LUNA_REF"
 else
@@ -124,7 +128,6 @@ if [ -n "$STANDALONE" ]; then
     command -v tar  >/dev/null 2>&1 || fail "tar is needed to unpack Amazon Luna and wasn't found."
     if [ -n "$LUNA_REF" ]; then say "Downloading Amazon Luna $LUNA_REF from github.com/$REPO..."; else say "Downloading the newest Amazon Luna from github.com/$REPO ($BRANCH)..."; fi
     TMPD="$(mktemp -d "$USERDATA/.luna-download.XXXXXX" 2>/dev/null)" || fail "Couldn't make a folder in $USERDATA to download into."
-    trap 'rm -rf "$TMPD"' EXIT
     if ! curl -fL -m 900 --retry 2 --progress-bar -o "$TMPD/luna.tar.gz" "$TARBALL"; then
         fail "Couldn't download Amazon Luna from GitHub (no internet, or GitHub isn't answering). Nothing was installed."
     fi
@@ -141,7 +144,9 @@ if [ -n "$STANDALONE" ]; then
     else
         LUNA_FROM_GITHUB=1 bash "$PKG/install.sh"
     fi
-    exit $?
+    rc=$?
+    rm -rf "$TMPD"
+    exit $rc
 fi
 THIS_VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/system/add-ons/luna/app-source/package.json" 2>/dev/null | head -n1)"
 [ -z "$LUNA_FROM_GITHUB" ] && say "Installing v${THIS_VERSION:-?} from the folder $ROOT (not downloading)."
@@ -177,6 +182,11 @@ done
 # Settings > Updates always gets the newest version, also after installing a
 # tag (LUNA_REF); the pin file earlier versions wrote goes
 rm -f "$FILES/update-ref"
+# the stub library's source sat in lib/ up to 1.0.24; BUA's symlink_manager
+# links every file in an add-on's lib/ into /usr/lib, so it now lives in the
+# repository's tools/ and isn't installed
+[ "$(readlink /usr/lib/cups-stub.c 2>/dev/null)" = "$FILES/lib/cups-stub.c" ] && rm -f /usr/lib/cups-stub.c
+rm -f "$FILES/lib/cups-stub.c"
 # fix Windows line endings on the installer, in case the files were copied from a PC
 tr -d '\r' < "$FILES/Install-AmazonLuna.sh" > "$FILES/Install-AmazonLuna.sh.tmp" \
     && mv "$FILES/Install-AmazonLuna.sh.tmp" "$FILES/Install-AmazonLuna.sh"

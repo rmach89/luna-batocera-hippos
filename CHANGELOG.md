@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.25
+
+- **Works alongside BUA (Batocera Unofficial Add-ons).** BUA Doctor took the `luna` service (which puts the F1 shortcuts and carousel art back at every boot) for one of a removed add-on and ticked it for removal; it no longer does. BUA's symlink_manager linked a source file from the add-on's `lib/` folder into `/usr/lib`, and BUA Doctor then reported it as a missing library; that file is no longer installed (an update removes it and the link). Run the way BUA's menu runs an installer, the installer no longer replaces BUA's own clean-up, which left a temporary folder in `/tmp` after every install.
+
 ## 1.0.24
 
 - **ARM devices (R36S and other handhelds) tell Luna what they really are.** As a "Windows PC" with a phone's graphics chip and 1 GB of memory, Luna's game player failed as a game started; plain Chromium on the same device, which says it's Chromium on Linux, starts games. On ARM the app now says the same as that browser (Chromium on Linux, its real chip and memory). PCs keep the Windows identity, where games start. `luna_identity` in config.json (`auto`, `windows` or `linux`) picks it by hand; the log says which is in use.

@@ -11,7 +11,10 @@
 #   luna-service.sh start    link them (only ours; nothing else is touched)
 #   luna-service.sh stop     remove our links (a theme's own picture comes back)
 #   luna-service.sh status   show what's linked
-FILES="${LUNA_FILES:-/userdata/system/add-ons/luna}"
+# (written out in full, not as ${VAR:-path}: BUA Doctor reads add-on paths
+# from scripts and would take "luna}" for a removed add-on)
+FILES=/userdata/system/add-ons/luna
+[ -n "$LUNA_FILES" ] && FILES="$LUNA_FILES"
 APPS="${LUNA_APPS:-/userdata/system/.local/share/applications}"
 SYSAPPS="${LUNA_SYSAPPS:-/usr/share/applications}"
 MENUS="${LUNA_MENUS:-/userdata/system/.cache/menus}"
