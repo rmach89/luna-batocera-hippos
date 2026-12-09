@@ -422,6 +422,25 @@ UNINSTALL_EOF
 chmod +x "$FILES/Uninstall-AmazonLuna.sh"
 
 # --- F1 > Applications shortcuts ---
+# Installed from BUA (Batocera Unofficial Add-ons, whose "dialog" function
+# reaches this script): BUA removes it, so F1 gets no uninstaller shortcut.
+# The mark stays through the app's own updates (LUNA_APP_UPDATE=1) and goes
+# when it's installed some other way.
+BUA_MARK="$FILES/installed-with-bua"
+if [ "$(type -t dialog 2>/dev/null)" = function ]; then
+    touch "$BUA_MARK"
+elif [ -z "$LUNA_APP_UPDATE" ]; then
+    rm -f "$BUA_MARK"
+fi
+SHORTCUT_FILES="luna-amazon-luna.desktop luna-settings.desktop"
+if [ -f "$BUA_MARK" ]; then
+    rm -f "$APPS/luna-uninstall.desktop" "$SYSAPPS/luna-uninstall.desktop" "$DESK_APPS/luna-uninstall.desktop"
+    SHORTCUT_NAMES='"Amazon Luna" and "Amazon Luna Settings"'
+else
+    SHORTCUT_FILES="$SHORTCUT_FILES luna-uninstall.desktop"
+    SHORTCUT_NAMES='"Amazon Luna", "Amazon Luna Settings" and "Amazon Luna Uninstaller"'
+fi
+
 mkdir -p "$APPS"
 cat > "$APPS/luna-amazon-luna.desktop" <<DESKTOP_EOF
 [Desktop Entry]
@@ -434,7 +453,7 @@ Icon=$FILES/luna-icon.png
 Terminal=false
 Categories=Game;batocera.linux;
 DESKTOP_EOF
-cat > "$APPS/luna-uninstall.desktop" <<DESKTOP_EOF
+[ -f "$BUA_MARK" ] || cat > "$APPS/luna-uninstall.desktop" <<DESKTOP_EOF
 [Desktop Entry]
 Version=1.0
 Type=Application
@@ -456,24 +475,24 @@ Icon=$FILES/luna-settings-icon.png
 Terminal=false
 Categories=Utility;batocera.linux;
 DESKTOP_EOF
-chmod 755 "$APPS/luna-amazon-luna.desktop" "$APPS/luna-uninstall.desktop" "$APPS/luna-settings.desktop"
+(cd "$APPS" && chmod 755 $SHORTCUT_FILES)
 if [ "$OS" = hippos ]; then
     # HippOS's desktop (F1) has a full menu that reads the user's own folder:
     # no copy in the system area needed
     mkdir -p "$DESK_APPS"
-    for f in luna-amazon-luna.desktop luna-uninstall.desktop luna-settings.desktop; do
+    for f in $SHORTCUT_FILES; do
         sed 's/;batocera\.linux;/;/' "$APPS/$f" > "$DESK_APPS/$f" && chmod 755 "$DESK_APPS/$f"
     done
-    echo "Added \"Amazon Luna\", \"Amazon Luna Settings\" and \"Amazon Luna Uninstaller\" to the desktop's applications menu (F1)."
+    echo "Added $SHORTCUT_NAMES to the desktop's applications menu (F1)."
 # Batocera's F1 > Applications reads the system folder, so put a copy there too
-elif mkdir -p "$SYSAPPS" 2>/dev/null && cp -f "$APPS/luna-amazon-luna.desktop" "$APPS/luna-uninstall.desktop" "$APPS/luna-settings.desktop" "$SYSAPPS/" 2>/dev/null; then
-    chmod 755 "$SYSAPPS/luna-amazon-luna.desktop" "$SYSAPPS/luna-uninstall.desktop" "$SYSAPPS/luna-settings.desktop"
+elif mkdir -p "$SYSAPPS" 2>/dev/null && (cd "$APPS" && cp -f $SHORTCUT_FILES "$SYSAPPS/") 2>/dev/null; then
+    (cd "$SYSAPPS" && chmod 755 $SHORTCUT_FILES)
 else
     echo "Could not copy the shortcuts to $SYSAPPS."
 fi
 # make F1 re-read its menu
 rm -rf /userdata/system/.cache/menus
-[ "$OS" = hippos ] || echo "Added \"Amazon Luna\", \"Amazon Luna Settings\" and \"Amazon Luna Uninstaller\" to F1 > Applications."
+[ "$OS" = hippos ] || echo "Added $SHORTCUT_NAMES to F1 > Applications."
 
 # the system area forgets changes at every reboot, so
 # luna-service.sh links the theme art and F1 shortcuts there from
@@ -533,8 +552,12 @@ fi
 echo "$MODE" > "$FILES/persist-mode"
 
 echo "Installed. Restart EmulationStation to see Amazon Luna in the carousel."
-echo "To remove it later: F1 > Applications > Amazon Luna Uninstaller,"
-echo "or run: bash /userdata/system/add-ons/luna/uninstall.sh"
+if [ -f "$BUA_MARK" ]; then
+    echo "To remove it later: uninstall \"Amazon Luna App\" in BUA."
+else
+    echo "To remove it later: F1 > Applications > Amazon Luna Uninstaller,"
+    echo "or run: bash /userdata/system/add-ons/luna/uninstall.sh"
+fi
 
 # refresh lists (best effort)
 ( sleep 2; curl -s http://127.0.0.1:1234/reloadgames ) >/dev/null 2>&1 &

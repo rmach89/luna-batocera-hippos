@@ -81,10 +81,17 @@ if [ -d "$FILES" ] && command -v python3 >/dev/null 2>&1 && child_here; then
     fi
     if [ -n "$BUA" ]; then
         # BUA can't take typed answers, so the PIN can't be entered there
+        # (installed from BUA there's no F1 uninstaller: the PIN is entered
+        # in the app instead, to remove the child's and teen's profiles)
+        if [ -f "$USERDATA/system/.local/share/applications/luna-uninstall.desktop" ]; then
+            how="Use F1 > Applications > Amazon Luna Uninstaller instead."
+        else
+            how="Open Amazon Luna, remove the child's and teen's profiles there (it asks for the PIN), then uninstall it here again."
+        fi
         dialog --title "Amazon Luna" --msgbox "A child's or teen's profile is set up, so removing Amazon Luna needs the adult PIN, which can't be typed here.
 
-Use F1 > Applications > Amazon Luna Uninstaller instead. Nothing was changed." 0 0
-        say "Needs the PIN: use F1 > Applications > Amazon Luna Uninstaller. Nothing was changed."
+$how Nothing was changed." 0 0
+        say "Needs the PIN. $how Nothing was changed."
         finish 1
     fi
     if [ ! -t 0 ]; then

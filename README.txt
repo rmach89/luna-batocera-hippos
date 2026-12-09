@@ -32,7 +32,8 @@ What you get
 - Optional: Luna's games in EmulationStation's list, with their pictures
   and descriptions.
 - Shortcuts in F1 > Applications: Amazon Luna, Amazon Luna Settings and
-  Amazon Luna Uninstaller.
+  Amazon Luna Uninstaller (no Uninstaller when installed from BUA, which
+  removes it itself).
 
 
 What you need
@@ -194,7 +195,8 @@ Controllers
 
 Uninstall
 ---------
-F1 > Applications > Amazon Luna Uninstaller, or:
+Installed from BUA: uninstall "Amazon Luna App" in BUA.
+Otherwise: F1 > Applications > Amazon Luna Uninstaller, or:
     bash /userdata/system/add-ons/luna/uninstall.sh
 It asks before removing anything, and can keep your sign-in and settings
 for a reinstall. Add --all to remove everything without questions.

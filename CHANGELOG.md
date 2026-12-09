@@ -5,6 +5,7 @@ Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is
 ## 1.0.25
 
 - **Works alongside BUA (Batocera Unofficial Add-ons).** BUA Doctor took the `luna` service (which puts the F1 shortcuts and carousel art back at every boot) for one of a removed add-on and ticked it for removal; it no longer does. BUA's symlink_manager linked a source file from the add-on's `lib/` folder into `/usr/lib`, and BUA Doctor then reported it as a missing library; that file is no longer installed (an update removes it and the link). Run the way BUA's menu runs an installer, the installer no longer replaces BUA's own clean-up, which left a temporary folder in `/tmp` after every install.
+- **Installed from BUA, BUA does the uninstalling.** F1 > Applications then has no "Amazon Luna Uninstaller": remove it with "Amazon Luna App" in BUA. That stays so through the app's own updates; installed some other way, the Uninstaller is back. Through BUA, when a child's or teen's profile is set up (the uninstaller needs the adult PIN, which BUA can't take), it says to remove those profiles in the app first, which asks for the PIN.
 
 ## 1.0.24
 

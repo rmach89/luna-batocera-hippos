@@ -150,7 +150,9 @@ Tried it? Let us know how it went in an [issue](https://github.com/rmach89/luna-
 
 ## Uninstall
 
-F1 → Applications → **Amazon Luna Uninstaller**, or:
+Installed from BUA: uninstall **Amazon Luna App** in BUA (there's no F1 uninstaller then).
+
+Otherwise: F1 → Applications → **Amazon Luna Uninstaller**, or:
 
 ```bash
 bash /userdata/system/add-ons/luna/uninstall.sh
