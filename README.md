@@ -150,11 +150,13 @@ Tried it? Let us know how it went in an [issue](https://github.com/rmach89/luna-
 
 ## Uninstall
 
-Installed from BUA: uninstall **Amazon Luna App** in BUA (there's no F1 uninstaller then).
+In the app: **Settings → Help and maintenance → Uninstall Amazon Luna**. Left / right chooses what's kept for a later reinstall (sign-ins and settings, the settings only, or nothing), then press A twice. When a child's or teen's profile is set up, it asks for the adult PIN first. The app closes and Amazon Luna is removed; Launch Single Game stays for your other systems.
 
-Otherwise: F1 → Applications → **Amazon Luna Uninstaller**, or:
+Installed from BUA: uninstall it in BUA instead (Settings then shows no Uninstall).
 
-```bash
+Or in a terminal (F1 → Applications → xterm, or SSH):
+
+```
 bash /userdata/system/add-ons/luna/uninstall.sh
 ```
 

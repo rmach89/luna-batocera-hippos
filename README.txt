@@ -31,9 +31,7 @@ What you get
   are blocked.
 - Optional: Luna's games in EmulationStation's list, with their pictures
   and descriptions.
-- Shortcuts in F1 > Applications: Amazon Luna, Amazon Luna Settings and
-  Amazon Luna Uninstaller (no Uninstaller when installed from BUA, which
-  removes it itself).
+- Shortcuts in F1 > Applications: Amazon Luna and Amazon Luna Settings.
 
 
 What you need
@@ -195,8 +193,12 @@ Controllers
 
 Uninstall
 ---------
-Installed from BUA: uninstall "Amazon Luna App" in BUA.
-Otherwise: F1 > Applications > Amazon Luna Uninstaller, or:
+In the app: Settings > Help and maintenance > Uninstall Amazon Luna.
+Left / right chooses what's kept for a reinstall (sign-ins and settings,
+the settings only, or nothing), then press A twice. With a child's or
+teen's profile set up, it asks for the adult PIN first.
+Installed from BUA: uninstall it in BUA instead.
+Or in a terminal:
     bash /userdata/system/add-ons/luna/uninstall.sh
 It asks before removing anything, and can keep your sign-in and settings
 for a reinstall. Add --all to remove everything without questions.

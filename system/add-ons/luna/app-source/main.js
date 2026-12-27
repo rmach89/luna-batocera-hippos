@@ -844,6 +844,7 @@ function settingsHtml() {
     'netT', 'netHelp', 'netBtn', 'netBusy', 'netResult', 'netFail', 'battT', 'battHelp', 'battNone', 'splashT', 'splashHelp', 'fbT', 'fbHelp', 'animT', 'animHelp', 'anaT', 'anaHelp',
     'sHintSec', 'resetQ', 'resetDone', 'resetNone', 'lowT', 'lowHelp', 'lowBtn', 'lowDone',
     'bkT', 'bkHelp', 'bkBtn', 'bkBusy', 'bkDone', 'bkFail', 'rsT', 'rsHelp', 'rsNone', 'rsBtn', 'rsConfirm', 'rsBusy', 'rsDone', 'rsFail',
+    'unT', 'unHelp', 'unKeep1', 'unKeep2', 'unKeep3', 'unConfirm', 'unBusy', 'unBua', 'unFail',
     'dnavT', 'dnavHelp',
     'c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b', 'c4a', 'c4b', 'c5a', 'c5b', 'c6a', 'c6b', 'c7a', 'c7b', 'c8a', 'c8b', 'c9a', 'c9b', 'c10a', 'c10b', 'c11a', 'c11b'];
   const T = {};
@@ -870,7 +871,9 @@ function settingsHtml() {
     dnav: cfg.dashboard_nav,
     reload: !SETTINGS_MODE,  // Reload dashboard only when the dashboard is open (not from the F1 shortcut)
     user: PROFILES_ON && curProfile ? profileName(curProfile) : '',
-    backup: newestBackup()
+    backup: newestBackup(),
+    // installed from BUA: BUA uninstalls it, so the Uninstall row only says so
+    unBua: installedWithBua()
   };
   const ICON_RELOAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
   const ICON_PAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 6h9a5.5 5.5 0 0 1 5.3 7l-1.2 4.3a2.4 2.4 0 0 1-4.1 1L14.3 16H9.7l-2.2 2.3a2.4 2.4 0 0 1-4.1-1L2.2 13A5.5 5.5 0 0 1 7.5 6zM7 9v1.5H5.5v2H7V14h2v-1.5h1.5v-2H9V9H7zm8.5.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2 2.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>';
@@ -880,6 +883,7 @@ function settingsHtml() {
   const ICON_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4 0 7 2 7 4.5V20H2v-1.5C2 16 5 14 9 14zm8.5-9.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM18 13c3 .3 5 1.9 5 4V19h-5v-.5c0-2-1-3.6-2.6-4.6.8-.6 1.6-.9 2.6-.9z"/></svg>';
   const ICON_LOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 4c-6 0-11 3-12 9-.3 1.7 0 3.4.6 4.9L3 20.5 4.5 22l2.6-2.6c1.5.6 3.2.9 4.9.6 6-1 9-6 9-12V4h-4zm-4.6 10.6-1.4-1.4 4.6-4.6 1.4 1.4-4.6 4.6z"/></svg>';
   const ICON_BACKUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 10A7.5 7.5 0 0 0 5.3 8.1 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>';
+  const ICON_UNINSTALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 8h12l-1 13H7L6 8zm3.3 3.6-1.1 1.1 2.3 2.3-2.3 2.3 1.1 1.1 2.3-2.3 2.3 2.3 1.1-1.1-2.3-2.3 2.3-2.3-1.1-1.1-2.3 2.3-2.3-2.3z"/></svg>';
   const ICON_RESTORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12z"/></svg>';
   const ICON_SIGNOUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 17l1.4-1.4L8.8 13H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5zM4 21h8v-2H4V5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/></svg>';
   return `<!doctype html>
@@ -1183,6 +1187,10 @@ function settingsHtml() {
     <div><div class="label" data-k="updT"></div><div class="help" id="upd-help"></div></div>
     <span class="chip" id="upd-chip">${ICON_UPDATE} <span id="upd"></span></span>
   </div>
+  <div class="row" id="row-uninstall">
+    <div><div class="label" data-k="unT"></div><div class="help" id="un-help"></div></div>
+    <span class="chip" id="un-chip">${ICON_UNINSTALL} <span id="un"></span></span>
+  </div>
   </div>
   <div class="cpanel" id="controls">
     <div class="clist" id="clist"></div>
@@ -1224,7 +1232,7 @@ function settingsHtml() {
       .concat(['row-sharpen'].concat(S.x64 ? ['row-up'].concat(S.up ? ['row-ut', 'row-us'] : []) : []).concat(['row-clean', 'row-clarity', 'row-ct', 'row-sa', 'row-br']))
       .concat(['row-controls', 'row-dnav', 'row-batt'])
       .concat(['row-glist'].concat(S.game && GL[gi] === 'picked' ? ['row-gpick'] : []).concat(GL[gi] !== 'off' ? ['row-g3d'] : []))
-      .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-logs', 'row-backup', 'row-restore', 'row-update', 'buttons']);
+      .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-logs', 'row-backup', 'row-restore', 'row-update', 'row-uninstall', 'buttons']);
     LAST = rows.length - 1;
     ['row-gpick', 'row-g3d', 'row-ut', 'row-us'].forEach(function (id) { document.getElementById(id).style.display = rows.indexOf(id) >= 0 ? 'flex' : 'none'; });
   }
@@ -1389,6 +1397,12 @@ function settingsHtml() {
     var when = '';
     try { when = S.backup ? new Date(S.backup.t).toLocaleString(ui(), { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch (e) { when = S.backup ? new Date(S.backup.t).toLocaleString() : ''; }
     $('rs-help').textContent = S.rs === 'done' ? tx('rsDone') : S.rs === 'fail' ? tx('rsFail') : S.backup ? tx('rsHelp', { file: S.backup.f, date: when }) : tx('rsNone');
+    // Uninstall: left / right choose what's kept, A twice uninstalls
+    var unAsk = Date.now() < unUntil;
+    $('un').textContent = S.unBua ? '' : S.un === 'busy' ? tx('unBusy') : unAsk ? tx('unConfirm') : '\u2039 ' + tx('unKeep' + UK) + ' \u203a';
+    $('un-chip').style.display = S.unBua ? 'none' : '';
+    $('un-chip').className = 'chip' + (unAsk && S.un !== 'busy' ? ' warn' : '');
+    $('un-help').textContent = S.unBua ? tx('unBua') : S.un === 'fail' ? tx('unFail') : tx('unHelp');
     rows.forEach(function (id, i) { if (id !== 'buttons') $(id).className = 'row' + (i === row ? ' on' : ''); });
     $('save').className = 'save' + (row === LAST && btn === 0 ? ' on' : '');
     $('cancel').className = 'cancel' + (row === LAST && btn === 1 ? ' on' : '');
@@ -1426,6 +1440,7 @@ function settingsHtml() {
     render();
   }
   var note = '', noteUntil = 0, noteTimer = null, resetAsk = '', resetUntil = 0, rsUntil = 0;
+  var UK = 1, unUntil = 0;   // Uninstall: what's kept (1 everything, 2 the settings, 3 nothing), and A pressed once
   function say(t) { note = t; noteUntil = Date.now() + 4000; clearTimeout(noteTimer); noteTimer = setTimeout(render, 4100); }
   // each section's choices back to how the app comes (Region and Language stay as they are)
   var RESET = {
@@ -1468,6 +1483,14 @@ function settingsHtml() {
     rsUntil = Date.now() + 4000; setTimeout(render, 4100); render();
   }
   window.__restoreStatus = function (ok) { S.rs = ok ? 'done' : 'fail'; sent = false; render(); };
+  // Uninstall (A twice): with a child's or teen's profile set up, the adult
+  // PIN first; then the app closes and the uninstaller runs
+  function uninstall() {
+    if (S.unBua || S.un === 'busy') { render(); return; }
+    if (Date.now() < unUntil) { unUntil = 0; S.un = 'busy'; render(); go('settings-uninstall?keep=' + UK); return; }
+    unUntil = Date.now() + 4000; setTimeout(render, 4100); render();
+  }
+  window.__uninstallStatus = function (st) { S.un = st; sent = false; render(); };
   function save() {
     go('settings-save?region=' + encodeURIComponent(regions[ri]) + '&lang=' + encodeURIComponent(S.langs[li][0]) +
        '&volume=' + S.volume + '&highlight=' + (S.highlight ? 1 : 0) + '&intro=' + INTRO[ii] + '&windows=' + (S.windows ? 1 : 0) +
@@ -1535,6 +1558,7 @@ function settingsHtml() {
     else if (r === 'row-highlight') S.highlight = !S.highlight;
     else if (r === 'row-soe') S.soe = !S.soe;
     else if (r === 'row-g3d') S.g3d = !S.g3d;
+    else if (r === 'row-uninstall') { if (!S.unBua && S.un !== 'busy') { UK = (UK - 1 + step + 3) % 3 + 1; unUntil = 0; } }
     else if (r === 'row-glist') { gi = (gi + step + GL.length) % GL.length; buildRows(); row = rows.indexOf('row-glist'); }
     else if (r === 'row-gpick') { if (GL[gi] === 'picked') S.gpicked = !S.gpicked; }
     else if (r === 'row-intro') ii = (ii + step + INTRO.length) % INTRO.length;
@@ -1592,6 +1616,7 @@ function settingsHtml() {
     if (r === 'row-low') { lowPower(); return; }
     if (r === 'row-backup') { backup(); return; }
     if (r === 'row-restore') { restore(); return; }
+    if (r === 'row-uninstall') { uninstall(); return; }
     if (r === 'row-isound') { S.imute = !S.imute; render(); return; }   // A / Enter: mute or unmute
     if (r === 'row-ct' || r === 'row-sa' || r === 'row-br') { S.pic[r.slice(4)] = 100; render(); return; }   // A / Enter: back to 100%
     if (r === 'row-boost') { S.boost = 100; render(); return; }   // A / Enter: no boost
@@ -1658,6 +1683,7 @@ function settingsHtml() {
   $('row-low').addEventListener('click', function () { row = rowOf('row-low'); lowPower(); });
   $('row-backup').addEventListener('click', function () { row = rowOf('row-backup'); render(); backup(); });
   $('row-restore').addEventListener('click', function () { row = rowOf('row-restore'); restore(); });
+  $('row-uninstall').addEventListener('click', function () { row = rowOf('row-uninstall'); uninstall(); });
   $('cback').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeControls(); });
   $('save').addEventListener('click', function (e) { e.preventDefault(); save(); });
   $('cancel').addEventListener('click', function (e) { e.preventDefault(); cancel(); });
@@ -1907,7 +1933,7 @@ function pinHtml(pend) {
   const create = pend.kind === 'create';
   const title = create ? T('pinCreate') : T('pinTitle');
   const sub = create ? T('pinCreateHelp') : pend.kind === 'add' || pend.kind === 'addperson' ? T('pinForAdd') : pend.kind === 'remove' ? T('pinForRemove', { name: profileName(p) })
-    : pend.kind === 'settings' ? T('pinForSettings') : T('pinFor', { name: profileName(p) });
+    : pend.kind === 'settings' ? T('pinForSettings') : pend.kind === 'uninstall' ? T('unT') : T('pinFor', { name: profileName(p) });
   const S = { create, T: { again: T('pinAgain'), mismatch: T('pinMismatch'), wrong: T('pinWrong'), hint: create ? T('pinHintCreate') : T('pinHint'), forgot: create ? '' : T('pinForgot') } };
   return `<!doctype html>
 <html lang="${L}"><head><meta charset="utf-8"><title>Amazon Luna</title>
@@ -2176,6 +2202,7 @@ function profileAction(wc, action, q) {
     else if (pend.kind === 'add') addProfile(wc);
     else if (pend.kind === 'remove') removeProfile(wc, pend.id);
     else if (pend.kind === 'settings') { unlockedId = pend.id; openSettings(wc, 'exit'); }
+    else if (pend.kind === 'uninstall') runUninstall(wc, pend.keep);
     else if (pend.kind === 'move') { unlockedId = pend.id; closePrompt(); moveSignIn(profiles.byId(pend.id), pend.person); }
     else if (pend.kind === 'addperson') { closePrompt(); setupAnswer('yes', pend.person, true); }
     return true;
@@ -2191,6 +2218,7 @@ function profileAction(wc, action, q) {
       // made while adding or removing a profile: that goes ahead now
       if (pend && pend.next && pend.next.kind === 'add') { addProfile(wc); return true; }
       if (pend && pend.next && pend.next.kind === 'remove') { removeProfile(wc, pend.next.id); return true; }
+      if (pend && pend.next && pend.next.kind === 'uninstall') { runUninstall(wc, pend.next.keep); return true; }
       if (curProfile && !isMinor(curProfile)) unlockedId = curProfile.id;
     }
     closePrompt();
@@ -2200,6 +2228,8 @@ function profileAction(wc, action, q) {
     const pend = pinPending;
     pinPending = null;
     if (pend && pend.kind === 'settings') { fastExit('PIN not entered'); return true; }
+    // Uninstall: no PIN, nothing removed; back to Settings
+    if (pend && (pend.kind === 'uninstall' || (pend.next && pend.next.kind === 'uninstall'))) { log('uninstall: PIN not entered, nothing removed'); openSettings(wc, settingsReturn); return true; }
     if (pend && pend.kind === 'create') {
       // a child or teen plays here: the PIN can't be put off
       if (pend.then || pend.next) { log('PIN not made: back to "who\'s playing?"'); showPicker(wc, pickerReturn); return true; }
@@ -2920,10 +2950,54 @@ function handleAction(wc, url) {
   else if (action === 'settings-logs') saveSupportLogs(wc);
   else if (action === 'settings-backup') makeBackup(wc);
   else if (action === 'settings-restore') restoreBackup(wc, u.searchParams.get('f'));
+  else if (action === 'settings-uninstall') askUninstall(wc, Number(u.searchParams.get('keep')));
   else if (action === 'settings-update-check') checkForUpdates();
   else if (action === 'settings-nettest') runNetTest(wc);
   else if (/^join-(pad|pick|leave)$/.test(action)) joinAction(wc, action, u.searchParams);
   else if (action === 'quit') fastExit('app screen');
+}
+
+// ---------- Uninstall (Settings > Help and maintenance) ----------
+// Installed from BUA (Batocera Unofficial Add-ons), BUA uninstalls it: the
+// installer leaves this mark, and Settings only says so.
+function installedWithBua() {
+  try { return fs.existsSync(path.join(HOME, 'installed-with-bua')); } catch (e) { return false; }
+}
+// A child's or teen's profile set up: the adult PIN first (made first if
+// there's none yet), as for adding or removing a profile
+function askUninstall(wc, keep) {
+  keep = [1, 2, 3].includes(keep) ? keep : 1;
+  if (installedWithBua()) { log('uninstall: installed from BUA, so it is uninstalled there'); return; }
+  if (profiles.hasPin) { log('uninstall: the adult PIN first'); showPin(wc, { kind: 'uninstall', keep }); }
+  else if (minorsHere()) { log('uninstall: a child\'s or teen\'s profile is set up and there is no PIN yet: one has to be made first'); showPin(wc, { kind: 'create', next: { kind: 'uninstall', keep } }); }
+  else runUninstall(wc, keep);
+}
+// The uninstaller runs on its own (it waits for the app to close), with the
+// answers given here: what to keep; Launch Single Game stays (other systems
+// may use it); the PIN has been asked for already
+function runUninstall(wc, keep) {
+  const script = path.join(HOME, 'uninstall.sh');
+  const args = [script, '--yes', `--keep=${keep}`, '--launchsingle=keep', '--pin-checked', `--wait-pid=${process.pid}`];
+  let out = 'ignore';
+  try { out = fs.openSync('/userdata/system/logs/luna-uninstall.log', 'w'); } catch (e) { /* no log then */ }
+  try {
+    if (!fs.existsSync(script)) throw new Error(`${script} is missing`);
+    const setsid = ['/usr/bin/setsid', '/bin/setsid'].find(f => fs.existsSync(f));
+    const child = setsid
+      ? require('child_process').spawn(setsid, ['/bin/bash'].concat(args), { detached: true, stdio: ['ignore', out, out] })
+      : require('child_process').spawn('/bin/bash', args, { detached: true, stdio: ['ignore', out, out] });
+    child.unref();
+    log(`uninstall: started (keep ${keep === 1 ? 'everything' : keep === 2 ? 'the settings' : 'nothing'}); the app closes`);
+  } catch (e) {
+    log(`uninstall: couldn't start: ${e.message}`);
+    try { if (typeof out === 'number') fs.closeSync(out); } catch (e2) { /* ignore */ }
+    if (settingsWc && !settingsWc.isDestroyed()) {
+      openSettings(settingsWc, settingsReturn);
+      setTimeout(() => { try { settingsWc.executeJavaScript("window.__uninstallStatus && window.__uninstallStatus('fail')").catch(() => {}); } catch (e2) { /* ignore */ } }, 400);
+    }
+    return;
+  }
+  setTimeout(() => fastExit('uninstalling'), 600);
 }
 
 // ---------- Back up and restore (Settings > Help and maintenance) ----------

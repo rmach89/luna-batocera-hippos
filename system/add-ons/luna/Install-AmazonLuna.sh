@@ -2,9 +2,9 @@
 # Amazon Luna for Batocera
 # Adds an "luna" system to the EmulationStation carousel that opens
 # the Amazon Luna app fullscreen (only Luna and Amazon's own
-# sign-in pages), installs Launch Single Game, and adds three shortcuts to
-# F1 > Applications ("Amazon Luna", "Amazon Luna Settings" and "Amazon Luna
-# Uninstaller"). It puts nothing in the Ports menu (and clears entries older
+# sign-in pages), installs Launch Single Game, and adds two shortcuts to
+# F1 > Applications ("Amazon Luna" and "Amazon Luna Settings"; it's
+# uninstalled from Settings, or from BUA when installed from there). It puts nothing in the Ports menu (and clears entries older
 # versions left there). Run by install.sh:
 #     curl -fsSL https://raw.githubusercontent.com/rmach89/luna-batocera-hippos/main/install.sh | bash
 #
@@ -49,7 +49,7 @@ fi
 
 # make sure the package files were copied over
 missing=""
-for f in luna.png luna-apply-update.sh luna-theme-art.sh luna-icon.png luna-uninstall-icon.png luna-settings-icon.png luna1.png es_systems_luna.cfg gamelist.xml Launch-AmazonLuna.sh Run-App.sh Return-To-Carousel.py uninstall.sh Uninstall-From-Menu.sh Build-Runtime.py Sync-GameList.py gamebox3d.py luna-service.sh config.json app.asar launchsingle/launchsingle-arm.sh launchsingle/launchsingle-launch.sh; do
+for f in luna.png luna-apply-update.sh luna-theme-art.sh luna-icon.png luna-settings-icon.png luna1.png es_systems_luna.cfg gamelist.xml Launch-AmazonLuna.sh Run-App.sh Return-To-Carousel.py uninstall.sh Build-Runtime.py Sync-GameList.py gamebox3d.py luna-service.sh config.json app.asar launchsingle/launchsingle-arm.sh launchsingle/launchsingle-launch.sh; do
     [ -s "$FILES/$f" ] || missing="$missing $f"
 done
 if [ -n "$missing" ]; then
@@ -60,11 +60,15 @@ fi
 
 mkdir -p "$ES" "$ROMS/images" || { echo "Install failed: could not create folders."; exit 1; }
 
+# up to 1.0.25 F1 > Applications had an "Amazon Luna Uninstaller"; it's
+# uninstalled from Settings now (or from BUA), so its files go
+rm -f "$FILES/Uninstall-From-Menu.sh" "$FILES/luna-uninstall-icon.png"
+
 # strip any Windows line endings picked up while copying, then set permissions
-for f in es_systems_luna.cfg gamelist.xml luna-apply-update.sh luna-theme-art.sh Launch-AmazonLuna.sh Run-App.sh Return-To-Carousel.py uninstall.sh Uninstall-From-Menu.sh Build-Runtime.py Sync-GameList.py luna-service.sh config.json launchsingle/launchsingle-arm.sh launchsingle/launchsingle-launch.sh; do
+for f in es_systems_luna.cfg gamelist.xml luna-apply-update.sh luna-theme-art.sh Launch-AmazonLuna.sh Run-App.sh Return-To-Carousel.py uninstall.sh Build-Runtime.py Sync-GameList.py luna-service.sh config.json launchsingle/launchsingle-arm.sh launchsingle/launchsingle-launch.sh; do
     tr -d '\r' < "$FILES/$f" > "$FILES/$f.tmp" && mv "$FILES/$f.tmp" "$FILES/$f"
 done
-chmod +x "$FILES/luna-service.sh" "$FILES/luna-apply-update.sh" "$FILES/luna-theme-art.sh" "$FILES/Launch-AmazonLuna.sh" "$FILES/Run-App.sh" "$FILES/Return-To-Carousel.py" "$FILES/uninstall.sh" "$FILES/Uninstall-From-Menu.sh" "$FILES/Build-Runtime.py" "$FILES/Sync-GameList.py"
+chmod +x "$FILES/luna-service.sh" "$FILES/luna-apply-update.sh" "$FILES/luna-theme-art.sh" "$FILES/Launch-AmazonLuna.sh" "$FILES/Run-App.sh" "$FILES/Return-To-Carousel.py" "$FILES/uninstall.sh" "$FILES/Build-Runtime.py" "$FILES/Sync-GameList.py"
 
 # --- Launch Single Game (optional: install.sh asks; LUNA_SINGLE_LAUNCH=yes/no) ---
 # Two EmulationStation event scripts: when you pick a system that holds
@@ -423,7 +427,7 @@ chmod +x "$FILES/Uninstall-AmazonLuna.sh"
 
 # --- F1 > Applications shortcuts ---
 # Installed from BUA (Batocera Unofficial Add-ons, whose "dialog" function
-# reaches this script): BUA removes it, so F1 gets no uninstaller shortcut.
+# reaches this script): BUA uninstalls it, so Settings shows no Uninstall.
 # The mark stays through the app's own updates (LUNA_APP_UPDATE=1) and goes
 # when it's installed some other way.
 BUA_MARK="$FILES/installed-with-bua"
@@ -432,14 +436,10 @@ if [ "$(type -t dialog 2>/dev/null)" = function ]; then
 elif [ -z "$LUNA_APP_UPDATE" ]; then
     rm -f "$BUA_MARK"
 fi
+# the old F1 uninstaller shortcut
+rm -f "$APPS/luna-uninstall.desktop" "$SYSAPPS/luna-uninstall.desktop" "$DESK_APPS/luna-uninstall.desktop"
 SHORTCUT_FILES="luna-amazon-luna.desktop luna-settings.desktop"
-if [ -f "$BUA_MARK" ]; then
-    rm -f "$APPS/luna-uninstall.desktop" "$SYSAPPS/luna-uninstall.desktop" "$DESK_APPS/luna-uninstall.desktop"
-    SHORTCUT_NAMES='"Amazon Luna" and "Amazon Luna Settings"'
-else
-    SHORTCUT_FILES="$SHORTCUT_FILES luna-uninstall.desktop"
-    SHORTCUT_NAMES='"Amazon Luna", "Amazon Luna Settings" and "Amazon Luna Uninstaller"'
-fi
+SHORTCUT_NAMES='"Amazon Luna" and "Amazon Luna Settings"'
 
 mkdir -p "$APPS"
 cat > "$APPS/luna-amazon-luna.desktop" <<DESKTOP_EOF
@@ -452,17 +452,6 @@ Exec=/bin/bash $FILES/Launch-AmazonLuna.sh
 Icon=$FILES/luna-icon.png
 Terminal=false
 Categories=Game;batocera.linux;
-DESKTOP_EOF
-[ -f "$BUA_MARK" ] || cat > "$APPS/luna-uninstall.desktop" <<DESKTOP_EOF
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=Amazon Luna Uninstaller
-Comment=Remove Amazon Luna (asks first)
-Exec=/bin/bash $FILES/Uninstall-From-Menu.sh
-Icon=$FILES/luna-uninstall-icon.png
-Terminal=false
-Categories=Utility;batocera.linux;
 DESKTOP_EOF
 cat > "$APPS/luna-settings.desktop" <<DESKTOP_EOF
 [Desktop Entry]
@@ -553,9 +542,9 @@ echo "$MODE" > "$FILES/persist-mode"
 
 echo "Installed. Restart EmulationStation to see Amazon Luna in the carousel."
 if [ -f "$BUA_MARK" ]; then
-    echo "To remove it later: uninstall \"Amazon Luna App\" in BUA."
+    echo "To remove it later: uninstall Amazon Luna in BUA."
 else
-    echo "To remove it later: F1 > Applications > Amazon Luna Uninstaller,"
+    echo "To remove it later: Amazon Luna Settings > Uninstall Amazon Luna,"
     echo "or run: bash /userdata/system/add-ons/luna/uninstall.sh"
 fi
 

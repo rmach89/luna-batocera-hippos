@@ -1,14 +1,22 @@
 #!/bin/bash
 # Uninstaller for Amazon Luna on Batocera (and HippOS).
-# Run it in a terminal (F1 > Applications > xterm, or SSH):
+# Usually run from the app: Settings > Uninstall Amazon Luna (installed
+# from BUA, BUA's own uninstall runs it). Or run it in a terminal
+# (F1 > Applications > xterm, or SSH):
 #     bash /userdata/system/add-ons/luna/uninstall.sh
 # It asks whether to keep Launch Single Game (which came with this
 # package) and what to keep for a later reinstall: everything (the
 # default), the settings only (profiles removed), or nothing.
 # Add --all to remove everything without being asked:
 #     bash /userdata/system/add-ons/luna/uninstall.sh --all
-# The "Amazon Luna Uninstaller" shortcut in F1 > Applications runs
-# this in a terminal window with --from-menu (waits for Enter at the end).
+# Settings > Uninstall in the app runs it with the answers already given,
+# so it asks nothing:
+#     --yes                 don't ask "are you sure?"
+#     --keep=1|2|3          what to keep: 1 everything, 2 the settings, 3 nothing
+#     --launchsingle=keep|remove
+#     --pin-checked         the app has already asked for the adult PIN
+#     --wait-pid=<pid>      wait for the app to close first
+# --from-menu (from older versions' F1 shortcut) waits for Enter at the end.
 # This file lives in the folder it may delete (--all), so read it whole
 # before doing anything.
 {
@@ -19,10 +27,20 @@ PORTS=$USERDATA/roms/ports
 LOGDIR=$USERDATA/system/logs
 ALL=0
 FROM_MENU=0
+YES=0
+KEEP=
+LS_CHOICE=
+PIN_CHECKED=0
+WAIT_PID=
 for arg in "$@"; do
     case "$arg" in
         --all) ALL=1 ;;
         --from-menu) FROM_MENU=1 ;;
+        --yes) YES=1 ;;
+        --keep=1|--keep=2|--keep=3) KEEP="${arg#--keep=}" ;;
+        --launchsingle=keep|--launchsingle=remove) LS_CHOICE="${arg#--launchsingle=}" ;;
+        --pin-checked) PIN_CHECKED=1 ;;
+        --wait-pid=*) WAIT_PID="${arg#--wait-pid=}" ;;
     esac
 done
 
@@ -40,6 +58,15 @@ finish() {   # finish <exit code>: in the menu's window, wait so you can read it
 }
 
 [ -d "$USERDATA/system" ] || { echo "This must be run on Batocera or HippOS."; finish 1; }
+
+# from the app: wait (up to 15 seconds) until it has closed
+case "$WAIT_PID" in
+    ''|*[!0-9]*) ;;
+    *)
+        n=0
+        while kill -0 "$WAIT_PID" 2>/dev/null && [ "$n" -lt 30 ]; do sleep 0.5; n=$((n + 1)); done
+        ;;
+esac
 
 # --- a child or teen plays on this machine: the adult PIN first ---
 # (a child's or teen's profile is set up). Without the PIN nothing is
@@ -69,7 +96,7 @@ except Exception:
 sys.exit(0 if hashlib.sha256((salt + ":" + sys.argv[2]).encode()).hexdigest() == h else 1)
 PIN_EOF
 }
-if [ -d "$FILES" ] && command -v python3 >/dev/null 2>&1 && child_here; then
+if [ "$PIN_CHECKED" != 1 ] && [ -d "$FILES" ] && command -v python3 >/dev/null 2>&1 && child_here; then
     echo
     say "A child's or teen's profile is set up on this machine, so removing Amazon Luna"
     say "needs the adult PIN (the one the app asks for)."
@@ -80,14 +107,10 @@ if [ -d "$FILES" ] && command -v python3 >/dev/null 2>&1 && child_here; then
         finish 1
     fi
     if [ -n "$BUA" ]; then
-        # BUA can't take typed answers, so the PIN can't be entered there
-        # (installed from BUA there's no F1 uninstaller: the PIN is entered
-        # in the app instead, to remove the child's and teen's profiles)
-        if [ -f "$USERDATA/system/.local/share/applications/luna-uninstall.desktop" ]; then
-            how="Use F1 > Applications > Amazon Luna Uninstaller instead."
-        else
-            how="Open Amazon Luna, remove the child's and teen's profiles there (it asks for the PIN), then uninstall it here again."
-        fi
+        # BUA can't take typed answers, so the PIN can't be entered there:
+        # it's entered in the app instead, to remove the child's and teen's
+        # profiles
+        how="Open Amazon Luna, remove the child's and teen's profiles there (it asks for the PIN), then uninstall it here again."
         dialog --title "Amazon Luna" --msgbox "A child's or teen's profile is set up, so removing Amazon Luna needs the adult PIN, which can't be typed here.
 
 $how Nothing was changed." 0 0
@@ -113,10 +136,12 @@ $how Nothing was changed." 0 0
 fi
 
 # --- are you sure? ---
-if [ "$ALL" != 1 ] && [ -n "$BUA" ]; then
+if [ "$ALL" = 1 ] || [ "$YES" = 1 ]; then
+    :
+elif [ -n "$BUA" ]; then
     dialog --title "Amazon Luna" --yesno "You are about to remove Amazon Luna. Are you sure?" 0 0 \
         || { say "Nothing was changed."; finish 0; }
-elif [ "$ALL" != 1 ] && [ -t 0 ]; then
+elif [ -t 0 ]; then
     echo
     say "You are about to remove Amazon Luna."
     read -r -p "Are you sure? [y/N] " a
@@ -134,7 +159,9 @@ LS_ARM="$ES/scripts/system-selected/launchsingle-arm.sh"
 LS_LAUNCH="$ES/scripts/game-selected/launchsingle-launch.sh"
 launchsingle=keep
 if [ -f "$LS_ARM" ] || [ -f "$LS_LAUNCH" ]; then
-    if [ "$ALL" = 1 ]; then
+    if [ -n "$LS_CHOICE" ]; then
+        launchsingle="$LS_CHOICE"
+    elif [ "$ALL" = 1 ]; then
         launchsingle=remove
     elif [ -n "$BUA" ]; then
         dialog --title "Launch Single Game" --yesno "This package came with Launch Single Game, which opens a system's game straight away when that system has exactly one game.
@@ -213,7 +240,9 @@ rm -f "$PORTS/Install Amazon Luna.sh" "$PORTS/Uninstall Amazon Luna.sh" \
 #   1 keep everything   2 remove the profiles, keep the settings   3 remove everything
 if [ -d "$FILES" ]; then
     keep=1
-    if [ "$ALL" = 1 ]; then
+    if [ -n "$KEEP" ]; then
+        keep="$KEEP"
+    elif [ "$ALL" = 1 ]; then
         keep=3
     elif [ -n "$BUA" ]; then
         a="$(dialog --stdout --title "Amazon Luna" --menu "What should be kept for a later reinstall?" 0 0 0 \

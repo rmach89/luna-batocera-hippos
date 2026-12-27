@@ -20,7 +20,7 @@ SYSAPPS="${LUNA_SYSAPPS:-/usr/share/applications}"
 MENUS="${LUNA_MENUS:-/userdata/system/.cache/menus}"
 LOG="${LUNA_BOOT_LOG:-/userdata/system/logs/luna-boot.log}"
 SYSTEM_AREA="${LUNA_SYSTEM_AREA:-/usr/}"
-SHORTCUTS="luna-amazon-luna.desktop luna-settings.desktop luna-uninstall.desktop"
+SHORTCUTS="luna-amazon-luna.desktop luna-settings.desktop"
 
 # each (link, file it points to): the shortcuts, then the theme pictures the installer placed
 pairs() {

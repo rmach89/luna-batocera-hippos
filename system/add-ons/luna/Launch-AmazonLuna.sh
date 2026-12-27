@@ -64,7 +64,7 @@ SYSAPPS=/usr/share/applications
 restored=0
 # (not on HippOS: its desktop menu reads them from /userdata)
 [ "$OS" = hippos ] && APPS=/nonexistent
-for f in luna-amazon-luna.desktop luna-settings.desktop luna-uninstall.desktop; do
+for f in luna-amazon-luna.desktop luna-settings.desktop; do
     if [ -f "$APPS/$f" ] && [ ! -f "$SYSAPPS/$f" ] && cp -f "$APPS/$f" "$SYSAPPS/$f" 2>/dev/null; then
         chmod 755 "$SYSAPPS/$f"
         restored=$((restored+1))
