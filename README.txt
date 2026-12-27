@@ -158,7 +158,10 @@ EmulationStation game list
 --------------------------
 Settings > EmulationStation game list puts Luna's games in
 EmulationStation's Luna list, each with its name, description and picture
-from its page on Luna. Amazon Luna itself stays at the top of the list.
+from its page on Luna. Amazon Luna and Amazon Luna Settings stay at the
+top of the list by default; Settings > Show in the game list can show
+just one of them, or neither, while the list holds games (with no games
+listed, both stay, so the system stays in the carousel).
 
   Off             just the app's own entry
   All Luna games  every game on Luna's own list of its games (its public

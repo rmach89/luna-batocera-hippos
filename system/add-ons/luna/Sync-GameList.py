@@ -54,7 +54,14 @@ SITEMAP = os.environ.get("LUNA_SITEMAP_URL", "")          # (for the tests: inst
 PAGE_URL = os.environ.get("LUNA_PAGE_URL", "")            # (for the tests: "{base}/{slug}/{id}" instead of the site)
 DASHBOARD = "./Amazon Luna.luna"
 SETTINGS_ENTRY = "./Amazon Luna Settings.luna"
-OWN = (DASHBOARD, SETTINGS_ENTRY)   # the app's own entries, always in the list
+OWN = (DASHBOARD, SETTINGS_ENTRY)   # the app's own entries
+# Settings > Show in the game list: which of them stay in the list while it
+# holds games (with no games, both do, so the system stays in the carousel)
+OWN_CHOICES = {"both": OWN, "luna": (DASHBOARD,), "settings": (SETTINGS_ENTRY,), "none": ()}
+PLACEHOLDER = {
+    DASHBOARD: "Placeholder for Amazon Luna. Launching it opens the Amazon Luna app.\n",
+    SETTINGS_ENTRY: "Placeholder for Amazon Luna's settings. Launching it opens the app's settings screen.\n",
+}
 # a browser's way of asking (Luna's pages turn some programs away)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 # a Luna game's ID: the 10 letters and digits at the end of its address (an Amazon ASIN, B0...)
@@ -371,9 +378,20 @@ def single_launched():
     return any(l.strip() == "luna" for l in lines if not l.strip().startswith("#"))
 
 
-def load_gamelist(with_settings=True):
+def own_entries(mode, count):
+    """Which of the app's own entries are in the list. With no games listed
+    (game list off, or no games picked yet): " Amazon Luna", and " Amazon Luna
+    Settings" too unless Launch Single Game opens the app straight away. With
+    games: the choice in Settings > Show in the game list (both by default)."""
+    if mode == "off" or not count:
+        return (DASHBOARD,) if single_launched() else OWN
+    return OWN_CHOICES.get(read_json(CONFIG, {}).get("game_list_own", "both"), OWN)
+
+
+def load_gamelist(own=OWN):
     """Batocera's list as it is (a damaged one is left alone), with the app's
-    own entries: " Amazon Luna" and (with_settings) " Amazon Luna Settings"."""
+    own entries in own (and their placeholder files); the other ones go, file
+    and all, or EmulationStation would list the file anyway."""
     if os.path.exists(GAMELIST):
         try:
             root = ET.parse(GAMELIST).getroot()
@@ -388,24 +406,25 @@ def load_gamelist(with_settings=True):
         ours = []
     for i, g in enumerate(ours):
         p = g.findtext("path") or ""
-        if p not in have and (with_settings or p != SETTINGS_ENTRY):
+        if p not in have and (p in own or p not in OWN):
             root.insert(i, g)
-    # the settings entry's placeholder file, so EmulationStation lists it
-    settings_file = os.path.join(ROMS, SETTINGS_ENTRY[2:])
-    if with_settings and not os.path.exists(settings_file):
-        try:
-            with open(settings_file, "w", encoding="utf-8") as f:
-                f.write("Placeholder for Amazon Luna's settings. Launching it opens the app's settings screen.\n")
-        except OSError:
-            pass
-    elif not with_settings:
-        for g in list(root.findall("game")):
-            if (g.findtext("path") or "") == SETTINGS_ENTRY:
-                root.remove(g)
-        try:
-            os.remove(settings_file)
-        except OSError:
-            pass
+    for p in OWN:
+        f = os.path.join(ROMS, p[2:])
+        if p in own:
+            if not os.path.exists(f):
+                try:
+                    with open(f, "w", encoding="utf-8") as h:
+                        h.write(PLACEHOLDER[p])
+                except OSError:
+                    pass
+        else:
+            for g in list(root.findall("game")):
+                if (g.findtext("path") or "") == p:
+                    root.remove(g)
+            try:
+                os.remove(f)
+            except OSError:
+                pass
     return root
 
 
@@ -635,11 +654,11 @@ def make_boxes(info, got, state):
     return out
 
 
-def list_games(info, got, state, boxes=None):
+def list_games(info, got, state, boxes=None, own=OWN):
     """The games' entries in gamelist.xml (and their small files), with the pictures in got."""
     # the games no longer listed go (only ones this script made)
     gone = set(remove_ours(state, keep_ids=set(info)))
-    root = load_gamelist()
+    root = load_gamelist(own)
     old = {}
     for g in list(root.findall("game")):
         p = g.findtext("path") or ""
@@ -693,7 +712,7 @@ def apply_played(path):
     files = {i: (g or {}).get("file") for i, g in (state.get("games") or {}).items()}
     if not played or not os.path.exists(GAMELIST):
         return 0
-    root = load_gamelist()
+    root = load_gamelist(current_own(state))
     by_path = {(g.findtext("path") or ""): g for g in root.findall("game")}
     done = []
     for gid, p in played.items():
@@ -728,11 +747,33 @@ def apply_played(path):
     return 0
 
 
+def current_own(state):
+    """own_entries for the list as it is now (its mode and how many games)."""
+    mode = read_json(CONFIG, {}).get("game_list", "off")
+    return own_entries(mode, state.get("count", 0) if state.get("mode") == mode else 0)
+
+
+def apply_own():
+    """Settings > Show in the game list changed: just the app's own entries,
+    for the games already listed (nothing downloaded)."""
+    own = current_own(read_json(STATE, {}))
+    root = load_gamelist(own)
+    for g in root.findall("game"):
+        if (g.findtext("path") or "") in OWN:
+            pin_first(g)
+    write_gamelist(root)
+    emit(done=True, own=[p[2:-5] for p in own])
+    reload_es()
+    return 0
+
+
 def main():
     args = sys.argv[1:]
     if args and args[0] == "played" and len(args) > 1:
         time.sleep(float(os.environ.get("LUNA_PLAYED_WAIT", "6")))   # after EmulationStation has saved its own list
         return apply_played(args[1])
+    if args and args[0] == "own":
+        return apply_own()
     mode = args[0] if args and args[0] in ("all", "picked", "off") else read_json(CONFIG, {}).get("game_list", "off")
     if mode not in ("all", "picked", "off"):
         mode = "off"
@@ -744,7 +785,7 @@ def main():
     if mode == "off":
         gone = set(remove_ours(state))
         set_launchsingle(True, state)
-        root = load_gamelist(with_settings=not single_launched())
+        root = load_gamelist(own_entries("off", 0))
         # Off: just the app itself (and its settings) in the list. Every other entry goes, and every
         # other game file in the folder (EmulationStation would list it again)
         for g in list(root.findall("game")):
@@ -793,7 +834,8 @@ def main():
     if read_json(CONFIG, {}).get("game_list_3d", False):
         boxes_now = {pid: os.path.join(IMAGES, f"{pid}-box3d.png") for pid in info
                      if os.path.exists(os.path.join(IMAGES, f"{pid}-box3d.png"))}
-    list_games(info, now, state, boxes_now)
+    own = own_entries(mode, len(info))
+    list_games(info, now, state, boxes_now, own)
     set_launchsingle(False, state)
     state.update(mode=mode, count=len(info), site=site)
     write_atomic(STATE, json.dumps(state, indent=2) + "\n")
@@ -819,7 +861,7 @@ def main():
 
     want3d = bool(read_json(CONFIG, {}).get("game_list_3d", False))
     boxes = make_boxes(info, got, state) if want3d else {}
-    list_games(info, got, state, boxes)
+    list_games(info, got, state, boxes, own)
     # pictures of games no longer listed, 3D boxes no longer used (and covers
     # from older versions)
     for f in os.listdir(IMAGES):

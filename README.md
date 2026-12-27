@@ -38,7 +38,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **All Luna games** (every game on Luna's own list of its games, about 100 right now), **Games I pick** (add a game with F8 or by holding LT + RT (L2 + R2) on its Luna page), or **Off** (just the app itself).
 - Each game comes with its name, description and picture, from its own page on Luna. Picking a game opens the app on that game's page and presses Play for you.
 - The list updates itself every few days. A progress bar in the bottom-left corner shows how far an update has got, and an update carries on in the background if you close the app.
-- Amazon Luna itself always stays at the top of the list.
+- **Amazon Luna** and **Amazon Luna Settings** stay at the top of the list by default. Settings → *Show in the game list* can show just one of them, or neither, while the list holds games.
 
 **Launch Single Game** (optional): picking Amazon Luna in the carousel opens the app straight away, and closing it takes you back to the carousel.
 

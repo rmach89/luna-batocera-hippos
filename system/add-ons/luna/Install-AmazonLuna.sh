@@ -306,6 +306,15 @@ if [ ! -f "$ES/es_systems_luna.cfg" ] || [ ! -x "$FILES/Launch-AmazonLuna.sh" ] 
     exit 1
 fi
 
+# with games in luna's list: Settings > Show in the game list decides which
+# of the two entries above stay (both unless changed). The installer asks
+# EmulationStation to reload at its end itself (BUA holds that until it's
+# done), so the game list script doesn't (it's sent to a closed port)
+if grep -qE '"game_list": *"(all|picked)"' "$FILES/config.json" 2>/dev/null && command -v python3 >/dev/null 2>&1; then
+    LUNA_HOME="$FILES" LUNA_ROMS="$ROMS" LUNA_ES_RELOAD="http://127.0.0.1:1/" \
+        python3 "$FILES/Sync-GameList.py" own >/dev/null 2>&1 || true
+fi
+
 # download and set up the newest browser engine (Electron), replacing an
 # older one from an earlier install. If there's no internet right now, the
 # install still finishes and this runs again on first launch.

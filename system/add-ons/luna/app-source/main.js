@@ -100,6 +100,7 @@ const DEFAULTS = {
   dashboard_nav: false,      // the app moves around Luna's own pages with the D-pad (for when Luna doesn't react to the controller)
   amazon_passkeys: false,    // let Amazon's sign-in offer passkeys (the app's browser engine can't finish them on Linux, so off)
   game_list_3d: false,       // the games' pictures in that list: 3D cases instead of the flat box art
+  game_list_own: 'both',     // the app's own entries in that list while it holds games: 'both', 'luna', 'settings' or 'none'
   sign_out_on_exit: false,   // sign out of Amazon every time the app closes
   gpu_acceleration: false,
   luna_identity: 'auto'      // which browser the app says it is: auto (Linux on ARM, Windows on PCs), windows or linux
@@ -248,6 +249,7 @@ function loadConfig(profileId) {
   cfg.amazon_passkeys = cfg.amazon_passkeys === true;
   if (!['off', 'all', 'picked'].includes(cfg.game_list)) cfg.game_list = 'off';
   cfg.game_list_3d = cfg.game_list_3d === true;
+  if (!['both', 'luna', 'settings', 'none'].includes(cfg.game_list_own)) cfg.game_list_own = 'both';
   // Xbox Cloud Gaming's own tricks, which Luna doesn't have: always off here
   // (the settings stay in the code they came from, but nothing turns them on)
   Object.assign(cfg, LUNA_FIXED);
@@ -838,7 +840,7 @@ function settingsHtml() {
     'secAcct', 'secGen', 'secStream', 'secPic', 'secPad', 'secBato', 'secHelp', 'autoH',
     'gpuT', 'gpuHelp', 'shT', 'shHelp', 'clT', 'clHelp', 'ctT', 'saT', 'brT', 'picHelp', 'shLow', 'shMed', 'shHigh', 'statsT', 'statsHelp', 'vibT', 'vibHelp', 'introSound', 'introSoundHelp', 'muted',
     'updT', 'updHelp', 'updBtn', 'updChecking', 'updNone', 'updGetting', 'updDone', 'updFail',
-    'ctrlT', 'ctrlHelp', 'ctrlBtn', 'ctrlBack', 'soeT', 'soeHelp', 'profT', 'profHelp', 'profHelpNone', 'profBtn', 'glT', 'glOff', 'glAll', 'glFree', 'glPick', 'glHelpOff', 'glHelpAll', 'glHelpFree', 'glHelpPick', 'glCount', 'gpT', 'gpOnly', 'glBusy', 'g3dT', 'g3dHelp', 'logsT', 'logsHelp', 'logsBtn', 'logsBusy', 'logsDone', 'logsFail', 'cacheT', 'cacheHelp', 'cacheBtn', 'cacheBusy', 'cacheDone',
+    'ctrlT', 'ctrlHelp', 'ctrlBtn', 'ctrlBack', 'soeT', 'soeHelp', 'profT', 'profHelp', 'profHelpNone', 'profBtn', 'glT', 'glOff', 'glAll', 'glFree', 'glPick', 'glHelpOff', 'glHelpAll', 'glHelpFree', 'glHelpPick', 'glCount', 'gpT', 'gpOnly', 'glBusy', 'g3dT', 'g3dHelp', 'gownT', 'gownHelp', 'gownBoth', 'gownLuna', 'gownSet', 'gownNone', 'logsT', 'logsHelp', 'logsBtn', 'logsBusy', 'logsDone', 'logsFail', 'cacheT', 'cacheHelp', 'cacheBtn', 'cacheBusy', 'cacheDone',
     'unlockT', 'unlockHelp', 'unlockEu', 'boostT', 'boostHelp', 'socialT', 'socialHelp', 'ipv6T', 'ipv6Help', 'micT', 'micHelp', 'waitT', 'waitHelp', 'touchT', 'touchHelp',
     'secDash', 'upT', 'upHelp', 'utT', 'utHelp', 'utScreen', 'usT', 'usHelp', 'cleanT', 'cleanHelp', 'steadyT', 'steadyHelp', 'pgT', 'pgHelp', 'splitT', 'splitHelp', 'splitN', 'remT', 'remHelp', 'replayT', 'replayHelp', 'aliveT', 'aliveHelp', 'reconT', 'reconHelp',
     'netT', 'netHelp', 'netBtn', 'netBusy', 'netResult', 'netFail', 'battT', 'battHelp', 'battNone', 'splashT', 'splashHelp', 'fbT', 'fbHelp', 'animT', 'animHelp', 'anaT', 'anaHelp',
@@ -866,7 +868,7 @@ function settingsHtml() {
     rem: cfg.split_remember, replay: cfg.replay, alive: cfg.keep_alive, recon: cfg.auto_reconnect, batt: batteries(), net: null, splash: cfg.skip_splash, fb: cfg.no_feedback, anim: cfg.reduce_anim, ana: cfg.no_analytics,
     ivol: cfg.intro_volume, imute: cfg.intro_muted,
     engine: process.versions.electron, appv: VERSION, upd,
-    glist: cfg.game_list, g3d: !!cfg.game_list_3d, glCount: glState().mode === cfg.game_list ? (glState().count || 0) : 0, glBusy: !!glRun, glPct,
+    glist: cfg.game_list, g3d: !!cfg.game_list_3d, gown: cfg.game_list_own, glCount: glState().mode === cfg.game_list ? (glState().count || 0) : 0, glBusy: !!glRun, glPct,
     game: pageGame(), gpicked: !!(pageGame() && pickedGames().some(g => g.id === pageGame().id)),
     dnav: cfg.dashboard_nav,
     reload: !SETTINGS_MODE,  // Reload dashboard only when the dashboard is open (not from the F1 shortcut)
@@ -1162,6 +1164,10 @@ function settingsHtml() {
     <div><div class="label" data-k="g3dT"></div><div class="help" data-k="g3dHelp"></div></div>
     <div class="picker"><span class="state" id="g3d-state"></span><span class="toggle" id="g3d"></span></div>
   </div>
+  <div class="row" id="row-gown" style="display:none">
+    <div><div class="label" data-k="gownT"></div><div class="help" data-k="gownHelp"></div></div>
+    <div class="picker"><span class="arrow" id="goprev">&#9664;</span><span class="value" id="gown" style="width:260px"></span><span class="arrow" id="gonext">&#9654;</span></div>
+  </div>
   <div class="sec" data-k="secHelp"></div>
   <div class="row" id="row-reload" style="display:${state.reload ? 'flex' : 'none'}">
     <div><div class="label" data-k="reloadT"></div><div class="help" data-k="reloadHelp"></div></div>
@@ -1208,6 +1214,8 @@ function settingsHtml() {
   var li = Math.max(0, S.langs.findIndex(function (l) { return l[0] === S.choice; }));
   var INTRO = ['always', 'daily', 'off'], ii = Math.max(0, INTRO.indexOf(S.intro));
   var GL = ['off', 'all', 'picked'], gi = Math.max(0, GL.indexOf(S.glist));
+  // which of the app's own entries (Amazon Luna, Amazon Luna Settings) the list shows
+  var GOWN = ['both', 'luna', 'settings', 'none'], goi = Math.max(0, GOWN.indexOf(S.gown));
   // the stream options
   var RES = ['auto', '1080p', '1080p-hq', '1440p'], rsi = Math.max(0, RES.indexOf(S.res));
   var SH = ['off', 'low', 'medium', 'high'], shi = Math.max(0, SH.indexOf(S.sharpen));
@@ -1231,10 +1239,10 @@ function settingsHtml() {
       .concat(['row-gpu', 'row-stats'])
       .concat(['row-sharpen'].concat(S.x64 ? ['row-up'].concat(S.up ? ['row-ut', 'row-us'] : []) : []).concat(['row-clean', 'row-clarity', 'row-ct', 'row-sa', 'row-br']))
       .concat(['row-controls', 'row-dnav', 'row-batt'])
-      .concat(['row-glist'].concat(S.game && GL[gi] === 'picked' ? ['row-gpick'] : []).concat(GL[gi] !== 'off' ? ['row-g3d'] : []))
+      .concat(['row-glist'].concat(S.game && GL[gi] === 'picked' ? ['row-gpick'] : []).concat(GL[gi] !== 'off' ? ['row-g3d', 'row-gown'] : []))
       .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-logs', 'row-backup', 'row-restore', 'row-update', 'row-uninstall', 'buttons']);
     LAST = rows.length - 1;
-    ['row-gpick', 'row-g3d', 'row-ut', 'row-us'].forEach(function (id) { document.getElementById(id).style.display = rows.indexOf(id) >= 0 ? 'flex' : 'none'; });
+    ['row-gpick', 'row-g3d', 'row-gown', 'row-ut', 'row-us'].forEach(function (id) { document.getElementById(id).style.display = rows.indexOf(id) >= 0 ? 'flex' : 'none'; });
   }
   var copen = false;   // the Controls list is showing
   var row = 0, btn = 0, sent = false, confirmUntil = 0, confirmTimer = null;
@@ -1345,6 +1353,7 @@ function settingsHtml() {
     }
     $('g3d').className = 'toggle' + (S.g3d ? ' yes' : '');
     $('g3d-state').textContent = S.g3d ? tx('on') : tx('off');
+    $('gown').textContent = tx({ both: 'gownBoth', luna: 'gownLuna', settings: 'gownSet', none: 'gownNone' }[GOWN[goi]]);
     $('intro').textContent = tx({ always: 'introAlways', daily: 'introDaily', off: 'introOff' }[INTRO[ii]]);
     $('ibar').style.width = S.ivol + '%';
     $('ibar').parentNode.className = 'bar' + (S.imute ? ' off' : '');
@@ -1499,7 +1508,7 @@ function settingsHtml() {
        '&up=' + (S.up ? 1 : 0) + '&splash=' + (S.splash ? 1 : 0) + '&fb=' + (S.fb ? 1 : 0) + '&anim=' + (S.anim ? 1 : 0) + '&ana=' + (S.ana ? 1 : 0) +
        '&ut=' + S.ut + '&us=' + S.us + '&clean=' + (S.clean ? 1 : 0) + '&steady=' + (S.steady ? 1 : 0) + '&pg=' + (S.pg ? 1 : 0) + '&split=' + S.split +
        '&rem=' + (S.rem ? 1 : 0) + '&replay=' + (S.replay ? 1 : 0) + '&alive=' + (S.alive ? 1 : 0) + '&recon=' + (S.recon ? 1 : 0) +
-       '&ivol=' + S.ivol + '&imute=' + (S.imute ? 1 : 0) + '&vmute=' + (S.vmute ? 1 : 0) + '&soe=' + (S.soe ? 1 : 0) + '&glist=' + GL[gi] + '&g3d=' + (S.g3d ? 1 : 0) + '&dnav=' + (S.dnav ? 1 : 0) +
+       '&ivol=' + S.ivol + '&imute=' + (S.imute ? 1 : 0) + '&vmute=' + (S.vmute ? 1 : 0) + '&soe=' + (S.soe ? 1 : 0) + '&glist=' + GL[gi] + '&g3d=' + (S.g3d ? 1 : 0) + '&gown=' + GOWN[goi] + '&dnav=' + (S.dnav ? 1 : 0) +
          (S.game ? '&gid=' + S.game.id + '&gslug=' + encodeURIComponent(S.game.slug) + '&gpick=' + (S.gpicked ? 1 : 0) : ''));
   }
   function cancel() { go('settings-cancel'); }
@@ -1558,6 +1567,7 @@ function settingsHtml() {
     else if (r === 'row-highlight') S.highlight = !S.highlight;
     else if (r === 'row-soe') S.soe = !S.soe;
     else if (r === 'row-g3d') S.g3d = !S.g3d;
+    else if (r === 'row-gown') goi = (goi + step + GOWN.length) % GOWN.length;
     else if (r === 'row-uninstall') { if (!S.unBua && S.un !== 'busy') { UK = (UK - 1 + step + 3) % 3 + 1; unUntil = 0; } }
     else if (r === 'row-glist') { gi = (gi + step + GL.length) % GL.length; buildRows(); row = rows.indexOf('row-glist'); }
     else if (r === 'row-gpick') { if (GL[gi] === 'picked') S.gpicked = !S.gpicked; }
@@ -1653,6 +1663,7 @@ function settingsHtml() {
   arrow('vdown', 'row-volume', -1); arrow('vup', 'row-volume', 1);
   arrow('iprev', 'row-intro', -1); arrow('inext', 'row-intro', 1);
   arrow('gprev', 'row-glist', -1); arrow('gnext', 'row-glist', 1);
+  arrow('goprev', 'row-gown', -1); arrow('gonext', 'row-gown', 1);
   arrow('idown', 'row-isound', -1); arrow('iup', 'row-isound', 1);
   arrow('rsprev', 'row-res', -1); arrow('rsnext', 'row-res', 1);
   arrow('shprev', 'row-sharpen', -1); arrow('shnext', 'row-sharpen', 1);
@@ -1666,7 +1677,7 @@ function settingsHtml() {
   $('vmute').addEventListener('click', function (e) { e.stopPropagation(); row = rowOf('row-volume'); S.vmute = !S.vmute; render(); if (!S.vmute) beep(); });
   $('imute').addEventListener('click', function (e) { e.stopPropagation(); row = rowOf('row-isound'); S.imute = !S.imute; render(); });
   $('row-isound').addEventListener('click', function () { row = rowOf('row-isound'); render(); });
-  ['row-region', 'row-language', 'row-volume', 'row-intro', 'row-glist', 'row-res', 'row-sharpen', 'row-vib', 'row-ct', 'row-sa', 'row-br', 'row-unlock', 'row-boost', 'row-ut', 'row-us', 'row-split'].forEach(function (id) {
+  ['row-region', 'row-language', 'row-volume', 'row-intro', 'row-glist', 'row-gown', 'row-res', 'row-sharpen', 'row-vib', 'row-ct', 'row-sa', 'row-br', 'row-unlock', 'row-boost', 'row-ut', 'row-us', 'row-split'].forEach(function (id) {
     $(id).addEventListener('click', function () { row = rowOf(id); render(); });
   });
   ['row-highlight', 'row-windows', 'row-gpu', 'row-clarity', 'row-stats', 'row-soe', 'row-gpick', 'row-g3d', 'row-social', 'row-ipv6', 'row-mic', 'row-wait', 'row-touch', 'row-up', 'row-splash', 'row-fb', 'row-anim', 'row-ana', 'row-clean', 'row-steady', 'row-pg', 'row-rem', 'row-replay', 'row-alive', 'row-recon', 'row-dnav'].forEach(function (id) {
@@ -3532,6 +3543,16 @@ function saveGameList(q) {
     }
   }
   const box3d = q.get('g3d') === '1', boxChanged = q.has('g3d') && box3d !== !!cfg.game_list_3d;
+  // Show in the game list: which of the app's own entries stay while it holds games
+  const own = String(q.get('gown') || ''), ownChanged = ['both', 'luna', 'settings', 'none'].includes(own) && own !== cfg.game_list_own;
+  if (ownChanged) {
+    cfg.game_list_own = own;
+    let obj = {};
+    try { obj = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch (e) { obj = {}; }
+    obj.game_list_own = own;
+    try { fs.writeFileSync(CONFIG, JSON.stringify(obj, null, 2) + '\n'); } catch (e) { log(`could not save settings: ${e.message}`); }
+    log(`Batocera game list: shows ${{ both: 'Amazon Luna and Amazon Luna Settings', luna: 'only Amazon Luna', settings: 'only Amazon Luna Settings', none: 'neither of the app\'s own entries' }[own]} (while it holds games)`);
+  }
   if (mode !== cfg.game_list || boxChanged) {
     cfg.game_list = mode;
     if (boxChanged) { cfg.game_list_3d = box3d; log(`Batocera game list: 3D game boxes ${box3d ? 'on' : 'off'}`); }
@@ -3541,9 +3562,23 @@ function saveGameList(q) {
     obj.game_list_3d = !!cfg.game_list_3d;
     try { fs.writeFileSync(CONFIG, JSON.stringify(obj, null, 2) + '\n'); } catch (e) { log(`could not save settings: ${e.message}`); }
     if (mode === 'off' && !(mode !== glState().mode)) return;   // boxes changed with no games listed: nothing to redo
-  } else if (!(mode === 'picked' && pickChanged)) return;
+  } else if (!(mode === 'picked' && pickChanged)) {
+    if (ownChanged) applyOwnEntries();   // only that changed: no need to fetch the list again
+    return;
+  }
   mainToast('glBusy', null, 4000);
   runGameList(mode, 'Settings', true);
+}
+
+// Settings > Show in the game list, on its own: the game list script puts the
+// app's own entries in or out of the list (the games stay as they are)
+function applyOwnEntries() {
+  try {
+    const { spawn } = require('child_process');
+    const p = spawn('python3', [SYNC_GAMELIST, 'own'], { env: Object.assign({}, process.env, { LUNA_HOME: HOME, LUNA_APP_LOG: LOG }), stdio: 'ignore', detached: true });
+    p.on('error', e => log(`Batocera game list: ${e.message}`));
+    p.unref();
+  } catch (e) { log(`Batocera game list: ${e.message}`); }
 }
 
 // ---------- Save logs for help ----------
