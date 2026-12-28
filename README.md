@@ -78,10 +78,10 @@ Then restart EmulationStation. Amazon Luna appears in the carousel.
 
 **On HippOS** it follows HippOS's own way of doing things: everything goes in `/userdata` (which HippOS updates never touch), the shortcuts go in the desktop's applications menu, the files belong to HippOS's user (also when you run the installer as root), and nothing is ever written to HippOS's system area: no `sudo`, no `apt-get`. HippOS's built-in themes get the luna carousel art from HippOS itself; until your HippOS version has it, the carousel shows "Amazon Luna" as text. Nothing is asked.
 
-**A fixed version:** each version is also a git tag. To install exactly that version, put `LUNA_REF=v1.0.26` before `bash`:
+**A fixed version:** each version is also a git tag. To install exactly that version, put `LUNA_REF=v1.0.27` before `bash`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/rmach89/luna-batocera-hippos/v1.0.26/install.sh | LUNA_REF=v1.0.26 bash
+curl -fsSL https://raw.githubusercontent.com/rmach89/luna-batocera-hippos/v1.0.27/install.sh | LUNA_REF=v1.0.27 bash
 ```
 
 This only picks what gets installed now: Settings → Updates always gets the newest version.
@@ -127,7 +127,7 @@ Luna's own pages follow the controller by themselves. If they don't on your setu
 | Picture | Sharpening, 4K upscaling with its size and sharpness (64-bit PCs), video clean-up, Clarity boost, contrast, colour saturation, brightness |
 | Controller | The full list of controls, move around Luna with the app, controller battery |
 | EmulationStation | The game list (Off / All Luna games / Games I pick) |
-| Help and maintenance | Reload dashboard, clear cache, save logs for help, send to the developer, back up settings, restore settings, updates, uninstall |
+| Help and maintenance | Reload dashboard, clear cache, send to the developer, back up settings, restore settings, updates, uninstall |
 
 ## Controllers
 
@@ -188,10 +188,9 @@ The app presses the page's Play button for you. If the game isn't in your plan, 
 ## Help
 
 - **Logs** are in `/userdata/system/logs/`: `luna-install.log` (install and uninstall), `luna.log` (each launch), `luna-app.log` (what happens inside the app), `luna-update.log` (updates from Settings).
-- **Settings → Save logs for help** puts the logs and your settings into one zip in the share folder, ready to send. Nothing about the sign-in is included.
 - **Settings → Send to the developer** sends the logs straight to this app's [Issues page](https://github.com/rmach89/luna-batocera-hippos/issues) as a new issue, with no GitHub account needed. It's for problems with the app itself (installing, signing in, the controller, Settings, the game list), not with how a game streams. You give it a short title and say what happened; it adds the app's logs, Batocera's `es_launch` logs and the computer's details (system version, CPU, graphics, memory, the app's version). Logins, tokens, names, email, IP and MAC addresses are blanked, and you see everything before anything is sent. The issue is public. Up to 5 a day per computer.
 - **Full documentation:** `README.txt` in the download.
-- **Problems and suggestions:** open an [issue](https://github.com/rmach89/luna-batocera-hippos/issues/new/choose).
+- **Problems and suggestions:** use Settings → Send to the developer (above), or open an [issue](https://github.com/rmach89/luna-batocera-hippos/issues/new/choose).
 
 ## Credits
 
