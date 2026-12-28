@@ -60,7 +60,7 @@ fi
 
 mkdir -p "$ES" "$ROMS/images" || { echo "Install failed: could not create folders."; exit 1; }
 
-# up to 1.0.25 F1 > Applications had an "Amazon Luna Uninstaller"; it's
+# up to 1.0.24 F1 > Applications had an "Amazon Luna Uninstaller"; it's
 # uninstalled from Settings now (or from BUA), so its files go
 rm -f "$FILES/Uninstall-From-Menu.sh" "$FILES/luna-uninstall-icon.png"
 
