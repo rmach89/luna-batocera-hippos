@@ -1,6 +1,6 @@
 AMAZON LUNA for Batocera & HippOS
 =================================
-Version 1.0.26 (December 2026)
+Version 1.0.27 (December 2026)
 Home page and new versions: https://github.com/rmach89/luna-batocera-hippos
 
 An unofficial, fan-made app, used at your own risk. It is not made,
@@ -73,7 +73,7 @@ same command again. Your sign-in, settings and picked games are kept.
 Options, set before "bash" (for example ... | LUNA_SINGLE_LAUNCH=yes bash):
   LUNA_SINGLE_LAUNCH=yes / no   answer the Launch Single Game question
   LUNA_BRANCH=name              install another branch of the repository
-  LUNA_REF=v1.0.26              install exactly that version (a git tag);
+  LUNA_REF=v1.0.27              install exactly that version (a git tag);
                                 Settings > Updates still gets the newest
 
 
@@ -146,9 +146,9 @@ Controller
 EmulationStation
   EmulationStation game list (see below).
 Help and maintenance
-  Reload dashboard, Clear cache (you stay signed in), Save logs for help,
-  Send to the developer, Back up settings / Restore settings (one file in
-  the share folder; the sign-in isn't in it), Updates, Uninstall.
+  Reload dashboard, Clear cache (you stay signed in), Send to the
+  developer, Back up settings / Restore settings (one file in the share
+  folder; the sign-in isn't in it), Updates, Uninstall.
 
 Everything is saved in /userdata/system/add-ons/luna/config.json, which
 can also be edited by hand.
@@ -231,9 +231,6 @@ Logs, in /userdata/system/logs:
   luna.log           each launch
   luna-app.log       what happens inside the app
   luna-update.log    updates installed from Settings
-Settings > Save logs for help puts them, with your settings, in one zip
-in the share folder (nothing about the sign-in is included).
-
 Settings > Send to the developer sends them straight to this app's Issues
 page on GitHub as a new issue, with no GitHub account needed. It's for
 problems with the app itself, not with how a game streams. Give it a short

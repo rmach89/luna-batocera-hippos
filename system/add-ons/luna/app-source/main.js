@@ -8,7 +8,6 @@ const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
 const rules = require('./rules');
 const i18n = require('./i18n');
 const report = require('./report');   // Send to the developer
@@ -841,7 +840,7 @@ function settingsHtml() {
     'secAcct', 'secGen', 'secStream', 'secPic', 'secPad', 'secBato', 'secHelp', 'autoH',
     'gpuT', 'gpuHelp', 'shT', 'shHelp', 'clT', 'clHelp', 'ctT', 'saT', 'brT', 'picHelp', 'shLow', 'shMed', 'shHigh', 'statsT', 'statsHelp', 'vibT', 'vibHelp', 'introSound', 'introSoundHelp', 'muted',
     'updT', 'updHelp', 'updBtn', 'updChecking', 'updNone', 'updGetting', 'updDone', 'updFail',
-    'ctrlT', 'ctrlHelp', 'ctrlBtn', 'ctrlBack', 'soeT', 'soeHelp', 'profT', 'profHelp', 'profHelpNone', 'profBtn', 'glT', 'glOff', 'glAll', 'glFree', 'glPick', 'glHelpOff', 'glHelpAll', 'glHelpFree', 'glHelpPick', 'glCount', 'gpT', 'gpOnly', 'glBusy', 'g3dT', 'g3dHelp', 'gownT', 'gownHelp', 'gownBoth', 'gownLuna', 'gownSet', 'gownNone', 'logsT', 'logsHelp', 'logsBtn', 'logsBusy', 'logsDone', 'logsFail', 'cacheT', 'cacheHelp', 'cacheBtn', 'cacheBusy', 'cacheDone',
+    'ctrlT', 'ctrlHelp', 'ctrlBtn', 'ctrlBack', 'soeT', 'soeHelp', 'profT', 'profHelp', 'profHelpNone', 'profBtn', 'glT', 'glOff', 'glAll', 'glFree', 'glPick', 'glHelpOff', 'glHelpAll', 'glHelpFree', 'glHelpPick', 'glCount', 'gpT', 'gpOnly', 'glBusy', 'g3dT', 'g3dHelp', 'gownT', 'gownHelp', 'gownBoth', 'gownLuna', 'gownSet', 'gownNone', 'cacheT', 'cacheHelp', 'cacheBtn', 'cacheBusy', 'cacheDone',
     'unlockT', 'unlockHelp', 'unlockEu', 'boostT', 'boostHelp', 'socialT', 'socialHelp', 'ipv6T', 'ipv6Help', 'micT', 'micHelp', 'waitT', 'waitHelp', 'touchT', 'touchHelp',
     'secDash', 'upT', 'upHelp', 'utT', 'utHelp', 'utScreen', 'usT', 'usHelp', 'cleanT', 'cleanHelp', 'steadyT', 'steadyHelp', 'pgT', 'pgHelp', 'splitT', 'splitHelp', 'splitN', 'remT', 'remHelp', 'replayT', 'replayHelp', 'aliveT', 'aliveHelp', 'reconT', 'reconHelp',
     'netT', 'netHelp', 'netBtn', 'netBusy', 'netResult', 'netFail', 'battT', 'battHelp', 'battNone', 'splashT', 'splashHelp', 'fbT', 'fbHelp', 'animT', 'animHelp', 'anaT', 'anaHelp',
@@ -881,7 +880,6 @@ function settingsHtml() {
   const ICON_RELOAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
   const ICON_PAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 6h9a5.5 5.5 0 0 1 5.3 7l-1.2 4.3a2.4 2.4 0 0 1-4.1 1L14.3 16H9.7l-2.2 2.3a2.4 2.4 0 0 1-4.1-1L2.2 13A5.5 5.5 0 0 1 7.5 6zM7 9v1.5H5.5v2H7V14h2v-1.5h1.5v-2H9V9H7zm8.5.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2 2.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>';
   const ICON_UPDATE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 4h2v9.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6V4zM5 18h14v2H5z"/></svg>';
-  const ICON_LOGS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM7 12v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>';
   const ICON_CACHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 8h12l-1 13H7L6 8zm4 3v7h1.5v-7H10zm2.5 0v7H14v-7h-1.5z"/></svg>';
   const ICON_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4 0 7 2 7 4.5V20H2v-1.5C2 16 5 14 9 14zm8.5-9.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM18 13c3 .3 5 1.9 5 4V19h-5v-.5c0-2-1-3.6-2.6-4.6.8-.6 1.6-.9 2.6-.9z"/></svg>';
   const ICON_LOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 4c-6 0-11 3-12 9-.3 1.7 0 3.4.6 4.9L3 20.5 4.5 22l2.6-2.6c1.5.6 3.2.9 4.9.6 6-1 9-6 9-12V4h-4zm-4.6 10.6-1.4-1.4 4.6-4.6 1.4 1.4-4.6 4.6z"/></svg>';
@@ -1179,10 +1177,6 @@ function settingsHtml() {
     <div><div class="label" data-k="cacheT"></div><div class="help" data-k="cacheHelp"></div></div>
     <span class="chip">${ICON_CACHE} <span id="cache"></span></span>
   </div>
-  <div class="row" id="row-logs">
-    <div><div class="label" data-k="logsT"></div><div class="help" id="logs-help"></div></div>
-    <span class="chip">${ICON_LOGS} <span id="logs"></span></span>
-  </div>
   <div class="row" id="row-report">
     <div><div class="label" data-k="rpRow"></div><div class="help" data-k="rpRowHelp"></div></div>
     <span class="chip">${ICON_SEND} <span data-k="rpOpen"></span></span>
@@ -1246,7 +1240,7 @@ function settingsHtml() {
       .concat(['row-sharpen'].concat(S.x64 ? ['row-up'].concat(S.up ? ['row-ut', 'row-us'] : []) : []).concat(['row-clean', 'row-clarity', 'row-ct', 'row-sa', 'row-br']))
       .concat(['row-controls', 'row-dnav', 'row-batt'])
       .concat(['row-glist'].concat(S.game && GL[gi] === 'picked' ? ['row-gpick'] : []).concat(GL[gi] !== 'off' ? ['row-g3d', 'row-gown'] : []))
-      .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-logs', 'row-report', 'row-backup', 'row-restore', 'row-update', 'row-uninstall', 'buttons']);
+      .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-report', 'row-backup', 'row-restore', 'row-update', 'row-uninstall', 'buttons']);
     LAST = rows.length - 1;
     ['row-gpick', 'row-g3d', 'row-gown', 'row-ut', 'row-us'].forEach(function (id) { document.getElementById(id).style.display = rows.indexOf(id) >= 0 ? 'flex' : 'none'; });
   }
@@ -1327,8 +1321,6 @@ function settingsHtml() {
     $('cache').textContent = S.cache === 'busy' ? tx('cacheBusy') : S.cache ? tx('cacheDone', { mb: S.cache }) : tx('cacheBtn');
     var uv = S.upd && S.upd.state === 'done' ? S.upd : null;
     $('upd-help').textContent = tx('updHelp', { a: (uv && uv.a) || S.appv, e: (uv && uv.e) || S.engine });
-    $('logs').textContent = S.logs === 'busy' ? tx('logsBusy') : S.logs === 'fail' ? tx('logsFail') : S.logs ? '\u2713' : tx('logsBtn');
-    $('logs-help').textContent = S.logs && S.logs !== 'busy' && S.logs !== 'fail' ? tx('logsDone', { file: S.logs }) : tx('logsHelp');
     $('upd').textContent = updText();
     $('upd-chip').className = 'chip' + (S.upd && (S.upd.state === 'getting' || S.upd.state === 'done') ? ' go' : '');
     document.querySelector('.card').className = 'card' + (copen ? ' copen' : '');
@@ -1546,12 +1538,6 @@ function settingsHtml() {
     location.href = '${ACTION_PREFIX}settings-clear-cache';
   }
   window.__cacheStatus = function (mb) { S.cache = mb; render(); };
-  function saveLogs() {
-    if (S.logs === 'busy') return;
-    S.logs = 'busy'; render();
-    location.href = '${ACTION_PREFIX}settings-logs';
-  }
-  window.__logsStatus = function (f) { S.logs = f || 'fail'; render(); };
   function openControls() { copen = true; render(); try { $('clist').scrollTop = 0; } catch (e) {} }
   function closeControls() { copen = false; render(); }
   function reload() { if (S.reload) go('settings-reload'); }
@@ -1626,7 +1612,6 @@ function settingsHtml() {
     if (r === 'row-controls') { openControls(); return; }
     if (r === 'row-user') { location.href = '${ACTION_PREFIX}settings-profiles'; return; }
     if (r === 'row-cache') { clearCache(); return; }
-    if (r === 'row-logs') { saveLogs(); return; }
     if (r === 'row-report') { go('settings-report'); return; }
     if (r === 'row-update') { update(); return; }
     if (r === 'row-net') { netTest(); return; }
@@ -1693,7 +1678,6 @@ function settingsHtml() {
   $('row-reload').addEventListener('click', function () { row = rowOf('row-reload'); render(); reload(); });
   $('row-signout').addEventListener('click', function () { row = rowOf('row-signout'); signOut(); });
   $('row-cache').addEventListener('click', function () { row = rowOf('row-cache'); render(); clearCache(); });
-  $('row-logs').addEventListener('click', function () { row = rowOf('row-logs'); render(); saveLogs(); });
   $('row-report').addEventListener('click', function () { row = rowOf('row-report'); render(); go('settings-report'); });
   $('row-user').addEventListener('click', function () { row = rowOf('row-user'); render(); location.href = '${ACTION_PREFIX}settings-profiles'; });
   $('row-controls').addEventListener('click', function () { row = rowOf('row-controls'); openControls(); });
@@ -2966,7 +2950,6 @@ function handleAction(wc, url) {
     if (isOverlay(wc)) closeOverlay(); else leaveSettings(wc);
   }
   else if (action === 'settings-clear-cache') clearAppCache(wc);
-  else if (action === 'settings-logs') saveSupportLogs(wc);
   else if (action === 'settings-report') openReport(wc);
   else if (action === 'report-check') reportCheck(wc);
   else if (action === 'report-collect') reportCollect(wc, u.searchParams.get('summary'), u.searchParams.get('what'));
@@ -3804,46 +3787,9 @@ function applyOwnEntries() {
   } catch (e) { log(`Batocera game list: ${e.message}`); }
 }
 
-// ---------- Save logs for help ----------
-// One zip in Batocera's share folder with what's needed to sort out a
-// problem: the logs, the settings, the controller setup and a short summary.
-// Profile names are replaced, nothing about the sign-in
-// itself is included.
+// Batocera's share folder: backups of the settings go there
 const SHARE = process.env.LUNA_SHARE || '/userdata';
-let CRC_TABLE = null;
-function crc32(buf) {
-  if (zlib.crc32) return zlib.crc32(buf);
-  if (!CRC_TABLE) {
-    CRC_TABLE = new Int32Array(256);
-    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC_TABLE[n] = c; }
-  }
-  let c = -1;
-  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
-  return (c ^ -1) >>> 0;
-}
-function makeZip(files) {   // [{name, data: Buffer}] -> Buffer
-  const parts = [], central = [];
-  let off = 0;
-  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff,
-    dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
-  for (const f of files) {
-    const name = Buffer.from(f.name, 'utf8'), raw = f.data, comp = zlib.deflateRawSync(raw), crc = crc32(raw);
-    const h = Buffer.alloc(30);
-    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(8, 8);
-    h.writeUInt16LE(dt, 10); h.writeUInt16LE(dd, 12); h.writeUInt32LE(crc, 14); h.writeUInt32LE(comp.length, 18);
-    h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(name.length, 26); h.writeUInt16LE(0, 28);
-    const c = Buffer.alloc(46);
-    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(8, 10);
-    c.writeUInt16LE(dt, 12); c.writeUInt16LE(dd, 14); c.writeUInt32LE(crc, 16); c.writeUInt32LE(comp.length, 20);
-    c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(name.length, 28); c.writeUInt32LE(off, 42);
-    parts.push(h, name, comp); central.push(c, name);
-    off += h.length + name.length + comp.length;
-  }
-  const cd = Buffer.concat(central), end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10);
-  end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
-  return Buffer.concat(parts.concat([cd, end]));
-}
+
 // Batocera's version, from its own file ("42 2025/08/20 12:00"): "Batocera 42 (2025/08/20)"
 // HippOS (a Debian-based gaming system built like Batocera) runs this too
 function batoceraVersion() {
@@ -3856,71 +3802,6 @@ function batoceraVersion() {
   try { t = fs.readFileSync(process.env.LUNA_BATOCERA_VERSION || '/usr/share/batocera/batocera.version', 'utf8').trim().split('\n')[0]; } catch (e) { return 'Batocera version unknown'; }
   const m = /^(\S+)(?:\s+(\S+))?/.exec(t);
   return m ? `Batocera ${m[1]}${m[2] ? ` (${m[2]})` : ''}` : 'Batocera version unknown';
-}
-function readText(f, max) {
-  try {
-    const st = fs.statSync(f);
-    const n = Math.min(st.size, max || 512 * 1024), fd = fs.openSync(f, 'r'), b = Buffer.alloc(n);
-    fs.readSync(fd, b, 0, n, st.size - n); fs.closeSync(fd);
-    return b.toString('utf8');
-  } catch (e) { return null; }
-}
-function saveSupportLogs(wc) {
-  const done = f => { if (wc && !wc.isDestroyed()) wc.executeJavaScript(`window.__logsStatus && window.__logsStatus(${JSON.stringify(f)})`).catch(() => {}); };
-  try {
-    // gamertags: the profiles' names and any name the logs mention
-    const names = new Map();
-    profiles.list.forEach((p, i) => { if (p.name) names.set(p.name, `Profile ${i + 1}`); });
-    const logs = { 'luna-app.log': readText(LOG), 'luna.log': readText(path.join(path.dirname(LOG), 'luna.log')),
-      'luna-install.log': readText(path.join(path.dirname(LOG), 'luna-install.log')),
-      'luna-update.log': readText(path.join(path.dirname(LOG), 'luna-update.log')) };
-    const NAME_RES = [/signed in: (.+?) \(/g, /gamerpic saved for (.+?) \(/g, /profile: (.+?) \(/g, /first profile: (.+)$/gm,
-      /profiles: (?:added|removed) (.+)$/gm, /^\S+ (.+?) has a profile already/gm, /settings saved for (.+?):/g];
-    let other = 0;
-    for (const t of Object.values(logs)) {
-      if (!t) continue;
-      for (const re of NAME_RES) for (const m of t.matchAll(re)) {
-        const n = m[1].trim();
-        if (n && n !== '?' && n !== 'none' && !/^p\d+$/.test(n) && !names.has(n)) names.set(n, `Player ${++other}`);
-      }
-    }
-    const order = [...names.keys()].sort((a, b) => b.length - a.length);
-    const scrub = t => {
-      for (const n of order) t = t.split(n).join(names.get(n));
-      return t.replace(/\b2\d{15}\b/g, '[xuid]').replace(/(XBL3\.0 x=|Authorization:?\s*)\S+/gi, '$1[removed]');
-    };
-    const files = [];
-    const add = (name, text) => { if (text != null) files.push({ name, data: Buffer.from(text, 'utf8') }); };
-    for (const [n, t] of Object.entries(logs)) add(n, t == null ? null : scrub(t));
-    add('config.json', readText(CONFIG));
-    if (profiles.active) {
-      add('profiles.json', JSON.stringify({ pin: profiles.hasPin,
-        profiles: profiles.list.map((p, i) => ({ id: p.id, name: `Profile ${i + 1}`, age: p.age, signedIn: !!p.xuid })) }, null, 2) + '\n');
-      for (const p of profiles.list) add(`profile-settings/${p.id}.json`, readText(path.join(HOME, 'profile-settings', p.id + '.json')));
-    }
-    const bv = readText('/usr/share/batocera/batocera.version');
-    const pads = [];
-    try {
-      for (const d of fs.readdirSync(POWER_DIR)) {
-        const r = n => (readText(path.join(POWER_DIR, d, n)) || '').trim();
-        if (r('scope') === 'Device') pads.push(`${d}: ${r('capacity') ? r('capacity') + '%' : r('capacity_level') || '?'} ${r('status')}`);
-      }
-    } catch (e) { /* none */ }
-    add('about.txt', [
-      `Amazon Luna ${VERSION}`, `Saved ${new Date().toString()}`,
-      `Browser engine: Electron ${process.versions.electron} (Chromium ${process.versions.chrome}), ${process.arch}`,
-      `Batocera: ${bv ? bv.trim() : 'unknown'}`, `Language: ${cfg.language}`,
-      `Profiles: ${profiles.count}`,
-      `Controller batteries: ${pads.join('; ') || 'none reported'}`, ''].join('\n'));
-    const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
-    const name = `luna-logs-${stamp}.zip`;
-    fs.writeFileSync(path.join(SHARE, name), makeZip(files));
-    log(`logs saved for help: ${path.join(SHARE, name)} (${files.length} files)`);
-    done(name);
-  } catch (e) {
-    log(`could not save the logs: ${e.message}`);
-    done('');
-  }
 }
 
 // ---------- controller batteries ----------

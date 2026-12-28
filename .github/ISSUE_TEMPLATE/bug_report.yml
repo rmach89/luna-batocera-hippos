@@ -6,9 +6,8 @@ body:
     attributes:
       value: |
         Thanks for reporting it. The quickest way to get it fixed is the logs:
-        in the app, open **Settings → Help and maintenance → Save logs for help**.
-        It saves `luna-logs-<date>-<time>.zip` in the share folder (`/userdata`).
-        Nothing about the sign-in is included, so it's safe to attach.
+        in the app, open **Settings → Help and maintenance → Send to the developer**.
+        It opens an issue with the logs for you. If the app won't open, describe what happens here.
   - type: textarea
     id: what
     attributes:
@@ -71,6 +70,6 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Drag the `luna-logs-....zip` from "Save logs for help" here. If the app won't open at all, attach `/userdata/system/logs/luna.log` instead.
+      description: In the app, open Settings → Help and maintenance → Send to the developer. It opens an issue with the logs for you. If the app won't open, describe what happens here (or attach `/userdata/system/logs/luna.log`).
     validations:
-      required: true
+      required: false
