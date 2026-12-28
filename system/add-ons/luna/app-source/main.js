@@ -11,6 +11,7 @@ const path = require('path');
 const zlib = require('zlib');
 const rules = require('./rules');
 const i18n = require('./i18n');
+const report = require('./report');   // Send to the developer
 
 const HOME = process.env.LUNA_HOME || '/userdata/system/add-ons/luna';
 const CONFIG = path.join(HOME, 'config.json');
@@ -846,7 +847,7 @@ function settingsHtml() {
     'netT', 'netHelp', 'netBtn', 'netBusy', 'netResult', 'netFail', 'battT', 'battHelp', 'battNone', 'splashT', 'splashHelp', 'fbT', 'fbHelp', 'animT', 'animHelp', 'anaT', 'anaHelp',
     'sHintSec', 'resetQ', 'resetDone', 'resetNone', 'lowT', 'lowHelp', 'lowBtn', 'lowDone',
     'bkT', 'bkHelp', 'bkBtn', 'bkBusy', 'bkDone', 'bkFail', 'rsT', 'rsHelp', 'rsNone', 'rsBtn', 'rsConfirm', 'rsBusy', 'rsDone', 'rsFail',
-    'unT', 'unHelp', 'unKeep1', 'unKeep2', 'unKeep3', 'unConfirm', 'unBusy', 'unBua', 'unFail',
+    'rpRow', 'rpRowHelp', 'rpOpen', 'unT', 'unHelp', 'unKeep1', 'unKeep2', 'unKeep3', 'unConfirm', 'unBusy', 'unBua', 'unFail',
     'dnavT', 'dnavHelp',
     'c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b', 'c4a', 'c4b', 'c5a', 'c5b', 'c6a', 'c6b', 'c7a', 'c7b', 'c8a', 'c8b', 'c9a', 'c9b', 'c10a', 'c10b', 'c11a', 'c11b'];
   const T = {};
@@ -885,6 +886,7 @@ function settingsHtml() {
   const ICON_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4 0 7 2 7 4.5V20H2v-1.5C2 16 5 14 9 14zm8.5-9.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM18 13c3 .3 5 1.9 5 4V19h-5v-.5c0-2-1-3.6-2.6-4.6.8-.6 1.6-.9 2.6-.9z"/></svg>';
   const ICON_LOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 4c-6 0-11 3-12 9-.3 1.7 0 3.4.6 4.9L3 20.5 4.5 22l2.6-2.6c1.5.6 3.2.9 4.9.6 6-1 9-6 9-12V4h-4zm-4.6 10.6-1.4-1.4 4.6-4.6 1.4 1.4-4.6 4.6z"/></svg>';
   const ICON_BACKUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 10A7.5 7.5 0 0 0 5.3 8.1 6 6 0 0 0 6 20h13a5 5 0 0 0 .4-10zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>';
+  const ICON_SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
   const ICON_UNINSTALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 8h12l-1 13H7L6 8zm3.3 3.6-1.1 1.1 2.3 2.3-2.3 2.3 1.1 1.1 2.3-2.3 2.3 2.3 1.1-1.1-2.3-2.3 2.3-2.3-1.1-1.1-2.3 2.3-2.3-2.3z"/></svg>';
   const ICON_RESTORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12z"/></svg>';
   const ICON_SIGNOUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 17l1.4-1.4L8.8 13H20v-2H8.8l2.6-2.6L10 7l-5 5 5 5zM4 21h8v-2H4V5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/></svg>';
@@ -1181,6 +1183,10 @@ function settingsHtml() {
     <div><div class="label" data-k="logsT"></div><div class="help" id="logs-help"></div></div>
     <span class="chip">${ICON_LOGS} <span id="logs"></span></span>
   </div>
+  <div class="row" id="row-report">
+    <div><div class="label" data-k="rpRow"></div><div class="help" data-k="rpRowHelp"></div></div>
+    <span class="chip">${ICON_SEND} <span data-k="rpOpen"></span></span>
+  </div>
   <div class="row" id="row-backup">
     <div><div class="label" data-k="bkT"></div><div class="help" id="bk-help"></div></div>
     <span class="chip" id="bk-chip">${ICON_BACKUP} <span id="bk"></span></span>
@@ -1240,7 +1246,7 @@ function settingsHtml() {
       .concat(['row-sharpen'].concat(S.x64 ? ['row-up'].concat(S.up ? ['row-ut', 'row-us'] : []) : []).concat(['row-clean', 'row-clarity', 'row-ct', 'row-sa', 'row-br']))
       .concat(['row-controls', 'row-dnav', 'row-batt'])
       .concat(['row-glist'].concat(S.game && GL[gi] === 'picked' ? ['row-gpick'] : []).concat(GL[gi] !== 'off' ? ['row-g3d', 'row-gown'] : []))
-      .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-logs', 'row-backup', 'row-restore', 'row-update', 'row-uninstall', 'buttons']);
+      .concat(S.reload ? ['row-reload'] : []).concat(['row-cache', 'row-logs', 'row-report', 'row-backup', 'row-restore', 'row-update', 'row-uninstall', 'buttons']);
     LAST = rows.length - 1;
     ['row-gpick', 'row-g3d', 'row-gown', 'row-ut', 'row-us'].forEach(function (id) { document.getElementById(id).style.display = rows.indexOf(id) >= 0 ? 'flex' : 'none'; });
   }
@@ -1621,6 +1627,7 @@ function settingsHtml() {
     if (r === 'row-user') { location.href = '${ACTION_PREFIX}settings-profiles'; return; }
     if (r === 'row-cache') { clearCache(); return; }
     if (r === 'row-logs') { saveLogs(); return; }
+    if (r === 'row-report') { go('settings-report'); return; }
     if (r === 'row-update') { update(); return; }
     if (r === 'row-net') { netTest(); return; }
     if (r === 'row-low') { lowPower(); return; }
@@ -1687,6 +1694,7 @@ function settingsHtml() {
   $('row-signout').addEventListener('click', function () { row = rowOf('row-signout'); signOut(); });
   $('row-cache').addEventListener('click', function () { row = rowOf('row-cache'); render(); clearCache(); });
   $('row-logs').addEventListener('click', function () { row = rowOf('row-logs'); render(); saveLogs(); });
+  $('row-report').addEventListener('click', function () { row = rowOf('row-report'); render(); go('settings-report'); });
   $('row-user').addEventListener('click', function () { row = rowOf('row-user'); render(); location.href = '${ACTION_PREFIX}settings-profiles'; });
   $('row-controls').addEventListener('click', function () { row = rowOf('row-controls'); openControls(); });
   $('row-update').addEventListener('click', function () { row = rowOf('row-update'); render(); update(); });
@@ -2959,6 +2967,11 @@ function handleAction(wc, url) {
   }
   else if (action === 'settings-clear-cache') clearAppCache(wc);
   else if (action === 'settings-logs') saveSupportLogs(wc);
+  else if (action === 'settings-report') openReport(wc);
+  else if (action === 'report-check') reportCheck(wc);
+  else if (action === 'report-collect') reportCollect(wc, u.searchParams.get('summary'), u.searchParams.get('what'));
+  else if (action === 'report-send') reportSend(wc);
+  else if (action === 'report-close') { reportData = null; log('send to the developer: closed'); openSettings(wc, settingsReturn); }
   else if (action === 'settings-backup') makeBackup(wc);
   else if (action === 'settings-restore') restoreBackup(wc, u.searchParams.get('f'));
   else if (action === 'settings-uninstall') askUninstall(wc, Number(u.searchParams.get('keep')));
@@ -2966,6 +2979,216 @@ function handleAction(wc, url) {
   else if (action === 'settings-nettest') runNetTest(wc);
   else if (/^join-(pad|pick|leave)$/.test(action)) joinAction(wc, action, u.searchParams);
   else if (action === 'quit') fastExit('app screen');
+}
+
+// ---------- Send to the developer (Settings > Help and maintenance) ----------
+// The logs become an issue on this app's own GitHub Issues page, through the
+// relay rmach89's apps share (report.js). Asked first whether the relay takes
+// this app's logs; then what it's for, a title and what happened (with the
+// on-screen keyboard), everything that will be sent to read, and only Send
+// sends it.
+let reportData = null;
+function reportCall(wc, fn, ...args) {
+  if (!wc || wc.isDestroyed()) return;
+  wc.executeJavaScript(`window.__report && window.__report.${fn}(${args.map(a => JSON.stringify(a)).join(',')})`).catch(() => {});
+}
+function openReport(wc) {
+  reportData = null;
+  log('send to the developer: opened');
+  showAppPage(wc, 'luna-report.html', reportHtml());
+}
+function reportCheck(wc) {
+  report.ready().then(ok => {
+    log(`send to the developer: the relay ${ok ? 'takes' : 'doesn\'t take'} this app's logs yet`);
+    reportCall(wc, ok ? 'ready' : 'notReady');
+  }, e => { log(`send to the developer: ${e.message}`); reportCall(wc, 'notReady', e.message); });
+}
+// the graphics as the browser engine sees them (ARM handhelds have no lspci)
+function engineGraphics() {
+  return Promise.race([
+    app.getGPUInfo('complete').then(i => {
+      const a = (i && i.auxAttributes) || {};
+      const d = ((i && i.gpuDevice) || []).find(g => g.active) || ((i && i.gpuDevice) || [])[0] || {};
+      return a.glRenderer || [d.vendorString, d.deviceString].filter(Boolean).join(' ') || '';
+    }).catch(() => ''),
+    new Promise(done => setTimeout(() => done(''), 4000))
+  ]);
+}
+async function reportCollect(wc, summary, what) {
+  summary = String(summary || '').trim();
+  if (!summary) { reportCall(wc, 'needTitle'); return; }
+  try {
+    const gpu = await engineGraphics();
+    const g = (() => { try { return app.getGPUFeatureStatus() || {}; } catch (e) { return {}; } })();
+    const extra = [
+      `Installed from: ${installedWithBua() ? 'BUA (Batocera Unofficial Add-ons)' : 'the add-on\'s own installer'}`,
+      `Browser engine: Electron ${process.versions.electron} (Chromium ${process.versions.chrome}), ${process.arch}`,
+      gpu ? `Graphics (as the browser engine sees it): ${gpu}` : '',
+      `Graphics acceleration: ${['gpu_compositing', 'webgl', 'video_decode'].map(k => `${k.replace('_', ' ')} ${g[k] || '?'}`).join(', ')}`,
+      (() => { try { const d = electron.screen.getPrimaryDisplay(); return `Screen: ${d.size.width}x${d.size.height}`; } catch (e) { return ''; } })(),
+      `Language: ${cfg.language}; profiles: ${profiles.count}; game list: ${cfg.game_list}`
+    ];
+    const rep = report.collect({ logsDir: path.dirname(LOG), profileNames: profiles.list.map(p => p.name), extra });
+    reportData = report.message(summary, what, rep);
+    log(`send to the developer: ${reportData.logs.length} logs collected (${reportData.logs.map(l => l.name).join(', ')}); shown before sending`);
+    reportCall(wc, 'review', report.preview(reportData));
+  } catch (e) {
+    log(`send to the developer: couldn't collect the logs: ${e.message}`);
+    reportCall(wc, 'failed', e.message);
+  }
+}
+function reportSend(wc) {
+  if (!reportData) { reportCall(wc, 'failed', 'Nothing to send.'); return; }
+  log('send to the developer: sending (the person pressed Send)');
+  report.send(reportData).then(r => {
+    log(`send to the developer: sent as issue #${r.number}`);
+    reportData = null;
+    reportCall(wc, 'sent', r.number, r.url);
+  }, e => { log(`send to the developer: not sent: ${e.message}`); reportCall(wc, 'failed', e.message); });
+}
+function reportHtml() {
+  const L = cfg.language;
+  const T = (k, v) => i18n.t(L, k, v);
+  const keys = ['rpTitle', 'rpChecking', 'rpNotReady', 'rpNotReadyText', 'rpFor', 'rpNotFor', 'rpNext', 'rpCancel', 'rpSumT', 'rpSumHint',
+    'rpWhatT', 'rpWhatHint', 'rpNeedTitle', 'rpCollecting', 'rpReview', 'rpPublic', 'rpSend', 'rpSending', 'rpSentT', 'rpFailT',
+    'rpTryAgain', 'rpDone', 'rpKeys', 'rpTypeKeys'];
+  const S = {};
+  keys.forEach(k => { S[k] = T(k); });
+  S.rpSent = T('rpSent', { n: '{n}' });
+  return `<!doctype html>
+<html lang="${L}"><head><meta charset="utf-8"><title>Amazon Luna</title>
+<style>
+  ${i18n.FONT_CSS}${PAGE_CSS}
+  .card{width:min(1100px,92vw);box-sizing:border-box;text-align:left;padding:34px 48px}
+  h1{display:flex;align-items:center;gap:14px}
+  h1 svg{width:34px;height:34px;color:#9146ff}
+  p{font-size:21px;line-height:1.4;margin:0 0 14px}
+  .dim{color:#a8a8a8}
+  label{display:block;font-size:22px;font-weight:600;color:#fff;margin:8px 0 8px}
+  input,textarea{width:100%;box-sizing:border-box;font:500 22px ${i18n.FONT_STACK};color:#fff;background:#262626;border:3px solid #4a4a4a;
+    border-radius:10px;padding:12px 14px;outline:none}
+  textarea{height:150px;resize:none}
+  input:focus,textarea:focus{border-color:#9146ff}
+  .help{font-size:17px;color:#8a8a8a;margin:6px 0 0}
+  .warn{color:#f0a030}
+  pre{white-space:pre-wrap;word-break:break-word;font:14px/1.4 ui-monospace,Consolas,monospace;color:#ddd;background:#111;border:2px solid #333;
+    border-radius:10px;padding:14px;margin:6px 0 14px;max-height:44vh;overflow:auto}
+  .btns{display:flex;gap:16px;margin-top:22px}
+  .btn{font-size:22px;font-weight:600;padding:12px 30px;border-radius:12px;background:#2b2b2b;border:3px solid #555;color:#fff}
+  .btn.main{background:#9146ff;border-color:#9146ff}
+  .btn.on{outline:4px solid #fff;outline-offset:3px}
+  .link{font:600 20px ui-monospace,Consolas,monospace;color:#c4a6ff;word-break:break-all}
+  .keys{margin:20px 0 0;font-size:16px;color:#777}
+</style></head><body>
+<div class="card" id="card"></div>
+<script>
+(function () {
+  var S = ${JSON.stringify(S)};
+  var P = '${ACTION_PREFIX}';
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
+  var card = document.getElementById('card');
+  var step = '', btns = [], cur = 0, sent = false, summary = '', what = '', preview = '', failText = '';
+  function go(path) { if (sent) return; sent = true; setTimeout(function () { sent = false; }, 2500); location.href = P + path; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function box() { return document.getElementById('field'); }
+  // each step: its text and its buttons ([label, action, main?])
+  function show(st, html, buttons, keys) {
+    step = st; btns = buttons || []; cur = 0;
+    card.innerHTML = '<h1>' + ICON + '<span>' + esc(S.rpTitle) + '</span></h1>' + html +
+      (btns.length ? '<div class="btns" id="btns"></div>' : '') + '<p class="keys">' + esc(keys || '') + '</p>';
+    if (btns.length) {
+      var row = document.getElementById('btns');
+      btns.forEach(function (b, i) {
+        var e = document.createElement('button');
+        e.type = 'button'; e.className = 'btn' + (b[2] ? ' main' : ''); e.textContent = b[0];
+        e.addEventListener('click', function () { cur = i; b[1](); });
+        row.appendChild(e);
+      });
+    }
+    render();
+    var f = box();
+    if (f) { f.focus(); var n = f.value.length; try { f.setSelectionRange(n, n); } catch (e) { /* ignore */ } }
+  }
+  function render() {
+    var row = document.getElementById('btns');
+    if (!row) return;
+    var inField = document.activeElement === box();
+    Array.prototype.forEach.call(row.children, function (e, i) { e.className = 'btn' + (btns[i][2] ? ' main' : '') + (!inField && i === cur ? ' on' : ''); });
+  }
+  function close() { go('report-close'); }
+  function checking() { show('check', '<p class="dim">' + esc(S.rpChecking) + '</p>', [[S.rpCancel, close]]); go('report-check'); }
+  function intro() {
+    show('intro', '<p>' + esc(S.rpFor) + '</p><p class="dim">' + esc(S.rpNotFor) + '</p>', [[S.rpNext, askTitle, true], [S.rpCancel, close]], S.rpKeys);
+  }
+  function askTitle(warn) {
+    show('title', '<label for="field">' + esc(S.rpSumT) + '</label><input id="field" maxlength="70" autocomplete="off" value="' + esc(summary) + '">' +
+      '<p class="help' + (warn ? ' warn' : '') + '" id="help">' + esc(warn ? S.rpNeedTitle : S.rpSumHint) + '</p>',
+      [[S.rpNext, titleDone, true], [S.rpCancel, close]], S.rpTypeKeys);
+  }
+  function titleDone() {
+    summary = box() ? box().value.trim() : summary;
+    if (!summary) { askTitle(true); return; }
+    askWhat();
+  }
+  function askWhat() {
+    show('what', '<label for="field">' + esc(S.rpWhatT) + '</label><textarea id="field" maxlength="500">' + esc(what) + '</textarea>' +
+      '<p class="help">' + esc(S.rpWhatHint) + '</p>', [[S.rpNext, whatDone, true], [S.rpCancel, askTitle]], S.rpTypeKeys);
+  }
+  function whatDone() {
+    what = box() ? box().value.trim() : what;
+    show('collect', '<p class="dim">' + esc(S.rpCollecting) + '</p>', []);
+    go('report-collect?summary=' + encodeURIComponent(summary) + '&what=' + encodeURIComponent(what));
+  }
+  function review() {
+    show('review', '<p>' + esc(S.rpReview) + '</p><p class="warn">' + esc(S.rpPublic) + '</p><pre id="pv" tabindex="-1">' + esc(preview) + '</pre>',
+      [[S.rpSend, doSend, true], [S.rpCancel, close]], S.rpKeys);
+  }
+  function doSend() { show('sending', '<p class="dim">' + esc(S.rpSending) + '</p>', []); go('report-send'); }
+  function scroll(d) { var pv = document.getElementById('pv'); if (pv) pv.scrollTop += d * Math.max(60, pv.clientHeight * 0.4); }
+  window.__report = {
+    ready: function () { sent = false; intro(); },
+    notReady: function (why) {
+      sent = false;
+      show('na', '<p class="warn"><b>' + esc(S.rpNotReady) + '</b></p><p>' + esc(why || S.rpNotReadyText) + '</p>', [[S.rpDone, close, true]]);
+    },
+    needTitle: function () { sent = false; askTitle(true); },
+    review: function (text) { sent = false; preview = text; review(); },
+    sent: function (n, url) {
+      sent = false;
+      show('sent', '<p><b>' + esc(S.rpSentT) + '</b></p><p>' + esc(S.rpSent.replace('{n}', n)) + '</p><p class="link">' + esc(url) + '</p>', [[S.rpDone, close, true]]);
+    },
+    failed: function (why) {
+      sent = false; failText = why;
+      show('failed', '<p class="warn"><b>' + esc(S.rpFailT) + '</b></p><p>' + esc(why) + '</p>',
+        preview ? [[S.rpTryAgain, review, true], [S.rpCancel, close]] : [[S.rpDone, close, true]]);
+    }
+  };
+  window.addEventListener('keydown', function (e) {
+    var k = e.key, f = box(), inField = f && document.activeElement === f;
+    if (inField) {
+      // typing: Enter (the keyboard's Done) goes on; Shift+Enter is a new line in "what happened"
+      if ((k === 'Enter' || k === 'NumpadEnter') && !e.shiftKey) { e.preventDefault(); btns[0][1](); return; }
+      if (k === 'ArrowDown' && (f.tagName === 'INPUT' || f.selectionStart === f.value.length)) { e.preventDefault(); f.blur(); cur = 0; render(); return; }
+      if (k === 'Escape') { e.preventDefault(); f.blur(); cur = btns.length - 1; render(); return; }
+      return;
+    }
+    if (k === 'ArrowLeft') cur = Math.max(0, cur - 1);
+    else if (k === 'ArrowRight') cur = Math.min(btns.length - 1, cur + 1);
+    else if (k === 'ArrowUp') { if (step === 'review') scroll(-1); else if (f) { f.focus(); } }
+    else if (k === 'ArrowDown') { if (step === 'review') scroll(1); }
+    else if (k === 'PageUp') scroll(-2);
+    else if (k === 'PageDown') scroll(2);
+    else if (k === 'Enter' || k === ' ' || k === 'NumpadEnter') { if (btns[cur]) btns[cur][1](); }
+    else if (k === 'Escape') { if (step === 'what') askTitle(); else if (step !== 'sending' && step !== 'collect') close(); }
+    else return;
+    e.preventDefault();
+    render();
+  });
+  document.addEventListener('focusin', render);
+  document.addEventListener('focusout', function () { setTimeout(render, 0); });
+  checking();
+})();
+</script></body></html>`;
 }
 
 // ---------- Uninstall (Settings > Help and maintenance) ----------

@@ -147,8 +147,8 @@ EmulationStation
   EmulationStation game list (see below).
 Help and maintenance
   Reload dashboard, Clear cache (you stay signed in), Save logs for help,
-  Back up settings / Restore settings (one file in the share folder; the
-  sign-in isn't in it), Updates.
+  Send to the developer, Back up settings / Restore settings (one file in
+  the share folder; the sign-in isn't in it), Updates, Uninstall.
 
 Everything is saved in /userdata/system/add-ons/luna/config.json, which
 can also be edited by hand.
@@ -233,6 +233,15 @@ Logs, in /userdata/system/logs:
   luna-update.log    updates installed from Settings
 Settings > Save logs for help puts them, with your settings, in one zip
 in the share folder (nothing about the sign-in is included).
+
+Settings > Send to the developer sends them straight to this app's Issues
+page on GitHub as a new issue, with no GitHub account needed. It's for
+problems with the app itself, not with how a game streams. Give it a short
+title and say what happened; it adds the app's logs, Batocera's es_launch
+logs and the computer's details (system version, CPU, graphics, memory,
+the app's version). Logins, tokens, names, email, IP and MAC addresses are
+blanked, and everything is shown before you press Send. The issue is
+public. Up to 5 a day per computer.
 Problems and suggestions: https://github.com/rmach89/luna-batocera-hippos/issues
 
 

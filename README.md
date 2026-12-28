@@ -127,7 +127,7 @@ Luna's own pages follow the controller by themselves. If they don't on your setu
 | Picture | Sharpening, 4K upscaling with its size and sharpness (64-bit PCs), video clean-up, Clarity boost, contrast, colour saturation, brightness |
 | Controller | The full list of controls, move around Luna with the app, controller battery |
 | EmulationStation | The game list (Off / All Luna games / Games I pick) |
-| Help and maintenance | Reload dashboard, clear cache, save logs for help, back up settings, restore settings, updates |
+| Help and maintenance | Reload dashboard, clear cache, save logs for help, send to the developer, back up settings, restore settings, updates, uninstall |
 
 ## Controllers
 
@@ -189,6 +189,7 @@ The app presses the page's Play button for you. If the game isn't in your plan, 
 
 - **Logs** are in `/userdata/system/logs/`: `luna-install.log` (install and uninstall), `luna.log` (each launch), `luna-app.log` (what happens inside the app), `luna-update.log` (updates from Settings).
 - **Settings → Save logs for help** puts the logs and your settings into one zip in the share folder, ready to send. Nothing about the sign-in is included.
+- **Settings → Send to the developer** sends the logs straight to this app's [Issues page](https://github.com/rmach89/luna-batocera-hippos/issues) as a new issue, with no GitHub account needed. It's for problems with the app itself (installing, signing in, the controller, Settings, the game list), not with how a game streams. You give it a short title and say what happened; it adds the app's logs, Batocera's `es_launch` logs and the computer's details (system version, CPU, graphics, memory, the app's version). Logins, tokens, names, email, IP and MAC addresses are blanked, and you see everything before anything is sent. The issue is public. Up to 5 a day per computer.
 - **Full documentation:** `README.txt` in the download.
 - **Problems and suggestions:** open an [issue](https://github.com/rmach89/luna-batocera-hippos/issues/new/choose).
 

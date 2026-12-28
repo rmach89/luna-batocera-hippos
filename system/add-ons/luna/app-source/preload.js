@@ -85,14 +85,17 @@ const ON_WEB_PAGE = location.protocol === 'https:' && !ON_DASH;
 // the app's own screens (loaded from files): the start screen, and the
 // "can't connect" page. Their keyboard and mouse handling is in the pages
 // themselves; this script adds the controller.
-const ON_APP_PAGE = location.protocol === 'file:' && /\/luna-(intro|error|settings|video|profiles|pin|prompt|picktip|message)\.html$/.test(location.pathname);
+const ON_APP_PAGE = location.protocol === 'file:' && /\/luna-(intro|error|settings|video|profiles|pin|prompt|picktip|message|report)\.html$/.test(location.pathname);
 const ON_VIDEO = ON_APP_PAGE && /luna-video\.html$/.test(location.pathname);
 const ON_INTRO = ON_APP_PAGE && /luna-intro\.html$/.test(location.pathname);
 const ON_SETTINGS = ON_APP_PAGE && /luna-settings\.html$/.test(location.pathname);
 // the profile screens (who's playing, the PIN pad, "set up profiles?"): like
 // Settings, the controller presses the page's keys
 const ON_KEY_PAGE = ON_APP_PAGE && /luna-(profiles|pin|prompt|picktip|message)\.html$/.test(location.pathname);
-const ON_ERROR_PAGE = ON_APP_PAGE && !ON_INTRO && !ON_SETTINGS && !ON_VIDEO && !ON_KEY_PAGE;
+// Send to the developer: the controller presses its keys, and its two text
+// boxes (title, what happened) get the on-screen keyboard
+const ON_REPORT = ON_APP_PAGE && /luna-report\.html$/.test(location.pathname);
+const ON_ERROR_PAGE = ON_APP_PAGE && !ON_INTRO && !ON_SETTINGS && !ON_VIDEO && !ON_KEY_PAGE && !ON_REPORT;
 // the intro video / welcome screen / Settings is showing on top of this page:
 // leave the controller to it (main.js also hides the controller from the page)
 let OVERLAY_UP = false;
@@ -1829,6 +1832,23 @@ function onPress(b) {
     return;
   }
   if (ON_VIDEO) { if ([BTN.A, BTN.B, BTN.X].includes(b)) settingsKey('Enter'); return; }
+  if (ON_REPORT) {
+    if (osk.isOpen) {
+      if (b === BTN.UP) osk.move(-1, 0);
+      else if (b === BTN.DOWN) osk.move(1, 0);
+      else if (b === BTN.LEFT) osk.move(0, -1);
+      else if (b === BTN.RIGHT) osk.move(0, 1);
+      else if (b === BTN.A) osk.press();
+      else if (b === BTN.X) osk.backspace();
+      else if (b === BTN.Y) { osk.shift = !osk.shift; osk.render(); }
+      else if (b === BTN.B) { osk.close(); settingsKey('Escape'); }   // keyboard away, and on to the buttons
+      return;
+    }
+    // A on a text box brings the keyboard back
+    if (b === BTN.A && isTextBox(document.activeElement)) { osk.open(document.activeElement); return; }
+    if (b === BTN.Y) settingsKey('PageUp'); else if (b === BTN.X) settingsKey('PageDown'); else settingsPress(b);
+    return;
+  }
   if (ON_ERROR_PAGE) {
     if (b === BTN.A) ipcRenderer.send('luna-retry');
     return;
@@ -1925,6 +1945,17 @@ function dashPress(b) {
     }
   }
 }
+if (ON_REPORT) {
+  // Send to the developer: a text box gets focus, the keyboard comes up (its
+  // Done presses Enter in the box, which goes on to the next step)
+  document.addEventListener('focusin', e => {
+    const el = e.target;
+    if (isTextBox(el) && visible(el)) osk.open(el);
+  }, true);
+  document.addEventListener('focusout', e => {
+    setTimeout(() => { if (osk.isOpen && !isTextBox(document.activeElement)) osk.close(); }, 0);
+  }, true);
+}
 if (ON_DASH) {
   // a text box picked with the controller (A): the keyboard comes up with it
   document.addEventListener('focusin', e => {
@@ -1943,6 +1974,7 @@ function onRelease(b) {
   if (b === BTN.MENU && !comboUsed && ON_SETTINGS) { settingsKey('F10'); return; } // = Save
   if (b === BTN.MENU && !comboUsed && ON_VIDEO) { settingsKey('Enter'); return; }   // skip the video
   if (b === BTN.MENU && !comboUsed && ON_DASH && osk.isOpen) { osk.done(); return; }
+  if (b === BTN.MENU && !comboUsed && ON_REPORT && osk.isOpen) { osk.done(); return; }   // Start = Done
   if (b === BTN.MENU && !comboUsed && NAV_ON && !ON_DATA_PAGE) {
     if (osk.isOpen) osk.done();
     else if (isTextBox(document.activeElement)) pressEnter(document.activeElement);
