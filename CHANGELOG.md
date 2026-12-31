@@ -2,6 +2,10 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
+## 1.0.27
+
+- **Send to the developer takes tests too.** It asks what it is about: something is wrong, I tested this and it works, or I tested this and it's not right. A test's title starts with "Test (works)" or "Test (not right)".
+
 ## 1.0.26
 
 - **Works alongside BUA (Batocera Unofficial Add-ons).** BUA Doctor took the `luna` service (which puts the F1 shortcuts and carousel art back at every boot) for one of a removed add-on and ticked it for removal; it no longer does. BUA's symlink_manager linked a source file from the add-on's `lib/` folder into `/usr/lib`, and BUA Doctor then reported it as a missing library; that file is no longer installed (an update removes it and the link). Run the way BUA's menu runs an installer, the installer no longer replaces BUA's own clean-up, which left a temporary folder in `/tmp` after every install.

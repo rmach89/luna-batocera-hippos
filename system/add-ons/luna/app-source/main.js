@@ -3050,7 +3050,7 @@ function reportHtml() {
   const L = cfg.language;
   const T = (k, v) => i18n.t(L, k, v);
   const keys = ['rpTitle', 'rpChecking', 'rpNotReady', 'rpNotReadyText', 'rpFor', 'rpNotFor', 'rpNext', 'rpCancel', 'rpSumT', 'rpSumHint',
-    'rpWhatT', 'rpWhatHint', 'rpNeedTitle', 'rpCollecting', 'rpReview', 'rpPublic', 'rpSend', 'rpSending', 'rpSentT', 'rpFailT',
+    'rpWhatT', 'rpWhatHint', 'rpNeedTitle', 'rpWrong', 'rpWorks', 'rpNotRight', 'rpTestHint', 'rpCollecting', 'rpReview', 'rpPublic', 'rpSend', 'rpSending', 'rpSentT', 'rpFailT',
     'rpTryAgain', 'rpDone', 'rpKeys', 'rpTypeKeys'];
   const S = {};
   keys.forEach(k => { S[k] = T(k); });
@@ -3073,7 +3073,7 @@ function reportHtml() {
   .warn{color:#f0a030}
   pre{white-space:pre-wrap;word-break:break-word;font:14px/1.4 ui-monospace,Consolas,monospace;color:#ddd;background:#111;border:2px solid #333;
     border-radius:10px;padding:14px;margin:6px 0 14px;max-height:44vh;overflow:auto}
-  .btns{display:flex;gap:16px;margin-top:22px}
+  .btns{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px}
   .btn{font-size:22px;font-weight:600;padding:12px 30px;border-radius:12px;background:#2b2b2b;border:3px solid #555;color:#fff}
   .btn.main{background:#9146ff;border-color:#9146ff}
   .btn.on{outline:4px solid #fff;outline-offset:3px}
@@ -3087,7 +3087,7 @@ function reportHtml() {
   var P = '${ACTION_PREFIX}';
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
   var card = document.getElementById('card');
-  var step = '', btns = [], cur = 0, sent = false, summary = '', what = '', preview = '', failText = '';
+  var step = '', btns = [], cur = 0, sent = false, kind = '', summary = '', what = '', preview = '', failText = '';
   function go(path) { if (sent) return; sent = true; setTimeout(function () { sent = false; }, 2500); location.href = P + path; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function box() { return document.getElementById('field'); }
@@ -3118,11 +3118,13 @@ function reportHtml() {
   function close() { go('report-close'); }
   function checking() { show('check', '<p class="dim">' + esc(S.rpChecking) + '</p>', [[S.rpCancel, close]]); go('report-check'); }
   function intro() {
-    show('intro', '<p>' + esc(S.rpFor) + '</p><p class="dim">' + esc(S.rpNotFor) + '</p>', [[S.rpNext, askTitle, true], [S.rpCancel, close]], S.rpKeys);
+    show('intro', '<p>' + esc(S.rpFor) + '</p><p class="dim">' + esc(S.rpNotFor) + '</p>', [[S.rpWrong, about(''), true], [S.rpWorks, about('Test (works): ')], [S.rpNotRight, about('Test (not right): ')], [S.rpCancel, close]], S.rpKeys);
   }
+  // a problem, or how a test went: the words go in front of the title
+  function about(k) { return function () { kind = k; askTitle(); }; }
   function askTitle(warn) {
-    show('title', '<label for="field">' + esc(S.rpSumT) + '</label><input id="field" maxlength="70" autocomplete="off" value="' + esc(summary) + '">' +
-      '<p class="help' + (warn ? ' warn' : '') + '" id="help">' + esc(warn ? S.rpNeedTitle : S.rpSumHint) + '</p>',
+    show('title', '<label for="field">' + esc(S.rpSumT) + '</label><input id="field" maxlength="62" autocomplete="off" value="' + esc(summary) + '">' +
+      '<p class="help' + (warn ? ' warn' : '') + '" id="help">' + esc(warn ? S.rpNeedTitle : kind ? S.rpTestHint : S.rpSumHint) + '</p>',
       [[S.rpNext, titleDone, true], [S.rpCancel, close]], S.rpTypeKeys);
   }
   function titleDone() {
@@ -3137,7 +3139,7 @@ function reportHtml() {
   function whatDone() {
     what = box() ? box().value.trim() : what;
     show('collect', '<p class="dim">' + esc(S.rpCollecting) + '</p>', []);
-    go('report-collect?summary=' + encodeURIComponent(summary) + '&what=' + encodeURIComponent(what));
+    go('report-collect?summary=' + encodeURIComponent(kind + summary) + '&what=' + encodeURIComponent(what));
   }
   function review() {
     show('review', '<p>' + esc(S.rpReview) + '</p><p class="warn">' + esc(S.rpPublic) + '</p><pre id="pv" tabindex="-1">' + esc(preview) + '</pre>',
