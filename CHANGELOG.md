@@ -2,7 +2,7 @@
 
 Every version of the Amazon Luna add-on for Batocera and HippOS. Each version is a git tag; install one with `LUNA_REF=<tag>` (see the README).
 
-## 1.0.27
+## 1.0.28
 
 - **Send to the developer takes tests too.** It asks what it is about: something is wrong, I tested this and it works, or I tested this and it's not right. A test's title starts with "Test (works)" or "Test (not right)".
 
